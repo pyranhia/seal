@@ -1,4 +1,4 @@
-# seal
+# seal <img src="man/figures/logo.png" align="right" height="139" alt="" />
 
 Package R pour préparer les exports VIAME, construire des splits sans fuite et suivre les entraînements dans MLflow.
 
