@@ -121,3 +121,19 @@ test_that("the attributes are kept as text in the attributes column", {
     c(NA, "(atr) userModified true", "(trk-atr) userCreated true")
   )
 })
+
+# =============================================================================
+# read_viame_csv(): `video` with several files
+# =============================================================================
+# In the "image" form, the CSV does not hold the video name: by default, each
+# file gets its own name (its file name without the extension). A single
+# `video` value given for several files would give them all the same name, and
+# their videos would merge into one. So the function stops before reading.
+test_that("`video` with several files stops", {
+  line <- "0,img_001.jpg,0,10,10,50,50,1,-1,merlu,1"
+  paths <- c(write_tmp(line), write_tmp(line))
+  expect_error(
+    read_viame_csv(paths, video = "set_A"),
+    regexp = "only be used with a single file"
+  )
+})
