@@ -2,6 +2,7 @@
 
   <!-- badges: start -->
   [![R-CMD-check](https://github.com/pyranhia/seal/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/pyranhia/seal/actions/workflows/R-CMD-check.yaml)
+  [![Codecov test coverage](https://codecov.io/gh/pyranhia/seal/graph/badge.svg)](https://app.codecov.io/gh/pyranhia/seal)
   <!-- badges: end -->
 
 Package R pour préparer les exports VIAME, construire des splits sans fuite et suivre les entraînements dans MLflow.

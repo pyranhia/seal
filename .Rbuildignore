@@ -10,3 +10,4 @@
 ^scripts$
 ^man/figures/.*\.drawio$
 ^\.github$
+^codecov\.yml$
