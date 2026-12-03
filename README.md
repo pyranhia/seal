@@ -1,5 +1,9 @@
 # seal <img src="man/figures/logo.png" align="right" height="139" alt="" />
 
+  <!-- badges: start -->
+  [![R-CMD-check](https://github.com/pyranhia/seal/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/pyranhia/seal/actions/workflows/R-CMD-check.yaml)
+  <!-- badges: end -->
+
 Package R pour préparer les exports VIAME, construire des splits sans fuite et suivre les entraînements dans MLflow.
 
 ## Carte du package
