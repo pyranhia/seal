@@ -1,0 +1,64 @@
+# 1: Detection or Track-id,2: Video or Image Identifier,3: Unique Frame Identifier,4-7: Img-bbox(TL_x,TL_y,BR_x,BR_y),8: Detection or Length Confidence,9: Target Length (0 or -1 if invalid),10-11+: Repeated Species,Confidence Pairs or Attributes
+# metadata,"exported_by: ""dive:python""","exported_time: ""2026-05-20 10:00:00"""
+0,image_D2026-04-28T07-05-01-000000Z_0.jpg,1,1612,54,1941,219,1,-1,chinchard,1,(trk-atr) userCreated true
+0,image_D2026-04-28T07-05-02-000000Z_0.jpg,2,1598,52,1927,217,1,-1,chinchard,1,(trk-atr) userCreated true
+1,image_D2026-04-28T07-05-02-000000Z_0.jpg,2,107,192,474,376,1,-1,chinchard,1,(trk-atr) userCreated true
+0,image_D2026-04-28T07-05-03-000000Z_0.jpg,3,1573,50,1902,215,1,-1,chinchard,1,(trk-atr) userCreated true
+1,image_D2026-04-28T07-05-03-000000Z_0.jpg,3,88,198,455,382,1,-1,chinchard,1,(trk-atr) userCreated true
+2,image_D2026-04-28T07-05-03-000000Z_0.jpg,3,1633,603,1822,698,0.1373,-1,maquereau,0.1373
+0,image_D2026-04-28T07-05-04-000000Z_0.jpg,4,1556,47,1885,211,1,-1,chinchard,1,(trk-atr) userCreated true
+1,image_D2026-04-28T07-05-04-000000Z_0.jpg,4,74,194,441,378,1,-1,chinchard,1,(trk-atr) userCreated true
+0,image_D2026-04-28T07-05-05-000000Z_0.jpg,5,1534,38,1863,202,1,-1,chinchard,1,(trk-atr) userCreated true
+1,image_D2026-04-28T07-05-05-000000Z_0.jpg,5,50,194,417,378,1,-1,chinchard,1,(trk-atr) userCreated true
+0,image_D2026-04-28T07-05-06-000000Z_0.jpg,6,1510,35,1839,199,1,-1,chinchard,1,(trk-atr) userCreated true
+1,image_D2026-04-28T07-05-06-000000Z_0.jpg,6,36,190,403,374,1,-1,chinchard,1,(trk-atr) userCreated true
+1,image_D2026-04-28T07-05-07-000000Z_0.jpg,7,9,192,376,375,1,-1,chinchard,1,(trk-atr) userCreated true
+3,image_D2026-04-28T07-05-07-000000Z_0.jpg,7,1705,375,2052,548,1,-1,chinchard,1,(trk-atr) userCreated true
+1,image_D2026-04-28T07-05-08-000000Z_0.jpg,8,-5,185,362,368,1,-1,chinchard,1,(trk-atr) userCreated true
+3,image_D2026-04-28T07-05-08-000000Z_0.jpg,8,1728,381,2074,554,1,-1,chinchard,1,(trk-atr) userCreated true
+4,image_D2026-04-28T07-05-08-000000Z_0.jpg,8,1474,405,1718,527,1,-1,merlu,1,(trk-atr) userCreated true
+1,image_D2026-04-28T07-05-09-000000Z_0.jpg,9,-22,187,345,370,1,-1,chinchard,1,(trk-atr) userCreated true
+3,image_D2026-04-28T07-05-09-000000Z_0.jpg,9,1753,374,2100,548,1,-1,chinchard,1,(trk-atr) userCreated true
+3,image_D2026-04-28T07-05-10-000000Z_0.jpg,10,1784,373,2131,547,1,-1,chinchard,1,(trk-atr) userCreated true
+5,image_D2026-04-28T07-05-10-000000Z_0.jpg,10,1015,857,1274,987,1,-1,maquereau,1,(trk-atr) userCreated true
+3,image_D2026-04-28T07-05-11-000000Z_0.jpg,11,1818,367,2165,541,1,-1,chinchard,1,(trk-atr) userCreated true
+3,image_D2026-04-28T07-05-12-000000Z_0.jpg,12,1838,367,2185,541,1,-1,chinchard,1,(trk-atr) userCreated true
+6,image_D2026-04-28T07-05-12-000000Z_0.jpg,12,584,843,820,961,0.5061,-1,chinchard,0.5061
+7,image_D2026-04-28T07-05-12-000000Z_0.jpg,12,710,655,793,696,0.9279,-1,chinchard,0.9279
+8,image_D2026-04-28T07-05-12-000000Z_0.jpg,12,1527,281,1797,416,1,-1,merlu,1,(trk-atr) userCreated true
+6,image_D2026-04-28T07-05-13-000000Z_0.jpg,13,625,850,861,968,0.7296,-1,chinchard,0.7296
+7,image_D2026-04-28T07-05-13-000000Z_0.jpg,13,739,655,822,696,0.1874,-1,chinchard,0.1874
+9,image_D2026-04-28T07-05-13-000000Z_0.jpg,13,245,91,626,282,0.9873,-1,chinchard,0.9873,(atr) userModified true
+7,image_D2026-04-28T07-05-14-000000Z_0.jpg,14,771,650,854,691,0.1735,-1,chinchard,0.1735
+9,image_D2026-04-28T07-05-14-000000Z_0.jpg,14,237,89,618,280,0.2817,-1,chinchard,0.2817
+7,image_D2026-04-28T07-05-15-000000Z_0.jpg,15,795,648,878,689,0.6939,-1,chinchard,0.6939
+9,image_D2026-04-28T07-05-15-000000Z_0.jpg,15,223,86,604,276,0.2433,-1,chinchard,0.2433
+7,image_D2026-04-28T07-05-16-000000Z_0.jpg,16,824,646,907,687,0.3665,-1,chinchard,0.3665
+9,image_D2026-04-28T07-05-16-000000Z_0.jpg,16,210,80,591,270,0.116,-1,chinchard,0.116
+7,image_D2026-04-28T07-05-17-000000Z_0.jpg,17,852,645,935,686,0.9563,-1,chinchard,0.9563,(atr) userModified true
+9,image_D2026-04-28T07-05-17-000000Z_0.jpg,17,204,81,585,272,0.7526,-1,chinchard,0.7526
+10,image_D2026-04-28T07-05-17-000000Z_0.jpg,17,282,362,448,445,0.7953,-1,merlu,0.7953
+9,image_D2026-04-28T07-05-18-000000Z_0.jpg,18,187,80,568,270,0.2506,-1,chinchard,0.2506,(atr) userModified true
+9,image_D2026-04-28T07-05-19-000000Z_0.jpg,19,171,81,553,272,0.1935,-1,chinchard,0.1935
+11,image_D2026-04-28T07-05-19-000000Z_0.jpg,19,687,403,999,559,1,-1,merlu,1,(trk-atr) userCreated true
+12,image_D2026-04-28T07-05-20-000000Z_0.jpg,20,222,845,498,983,0.7139,-1,chinchard,0.7139
+13,image_D2026-04-28T07-05-20-000000Z_0.jpg,20,777,267,1022,389,0.6453,-1,maquereau,0.6453
+12,image_D2026-04-28T07-05-21-000000Z_0.jpg,21,225,847,502,985,0.6153,-1,chinchard,0.6153,(atr) userModified true
+12,image_D2026-04-28T07-05-22-000000Z_0.jpg,22,250,835,527,973,0.9102,-1,chinchard,0.9102
+12,image_D2026-04-28T07-05-23-000000Z_0.jpg,23,264,834,540,973,0.1618,-1,chinchard,0.1618,(atr) userModified true
+14,image_D2026-04-28T07-05-23-000000Z_0.jpg,23,69,253,358,398,0.2651,-1,merlu,0.2651
+15,image_D2026-04-28T07-05-23-000000Z_0.jpg,23,1267,756,1538,892,1,-1,congre,1,(trk-atr) userCreated true
+12,image_D2026-04-28T07-05-24-000000Z_0.jpg,24,273,827,550,965,0.3913,-1,chinchard,0.3913
+16,image_D2026-04-28T07-05-24-000000Z_0.jpg,24,883,308,1094,413,1,-1,maquereau,1,(trk-atr) userCreated true
+12,image_D2026-04-28T07-05-25-000000Z_0.jpg,25,294,827,570,965,0.1494,-1,chinchard,0.1494
+17,image_D2026-04-28T07-05-25-000000Z_0.jpg,25,1104,816,1198,862,0.6477,-1,merlu,0.6477
+18,image_D2026-04-28T07-05-25-000000Z_0.jpg,25,1306,176,1496,271,0.6395,-1,merlu,0.6395
+12,image_D2026-04-28T07-05-26-000000Z_0.jpg,26,317,826,593,964,0.7356,-1,chinchard,0.7356
+19,image_D2026-04-28T07-05-26-000000Z_0.jpg,26,634,286,843,390,0.285,-1,merlu,0.285
+20,image_D2026-04-28T07-05-27-000000Z_0.jpg,27,1470,161,1863,357,0.985,-1,merlu,0.985
+21,image_D2026-04-28T07-05-28-000000Z_0.jpg,28,716,863,818,914,1,-1,merlu,1,(trk-atr) userCreated true
+22,image_D2026-04-28T07-05-28-000000Z_0.jpg,28,1572,157,1691,217,1,-1,merlu,1,(trk-atr) userCreated true
+23,image_D2026-04-28T07-05-28-000000Z_0.jpg,28,519,948,605,991,1,-1,merlu,1,(trk-atr) userCreated true
+24,image_D2026-04-28T07-05-29-000000Z_0.jpg,29,989,640,1196,743,0.1752,-1,merlu,0.1752
+25,image_D2026-04-14T06-50-10-000000Z_0.jpg,30,13,670,145,737,0.5963,-1,merlu,0.5963
+26,image_D2026-04-14T06-50-13-000000Z_0.jpg,31,-88,381,155,502,1,-1,tacaud,1,(trk-atr) userCreated true

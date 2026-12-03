@@ -1,0 +1,9 @@
+merlu
+maquereau
+sardine
+congre
+raie
+dauphin
+unspecified_fish
+non_fish_bait
+non_fish_plant

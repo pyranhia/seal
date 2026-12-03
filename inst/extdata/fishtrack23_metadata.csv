@@ -1,0 +1,13 @@
+folder,vessel,station,source
+IFREMER-Trawl-GP024711-F1191,IFREMER-Trawl,GP024711,trawl
+IFREMER-Trawl-GP024711-F2123,IFREMER-Trawl,GP024711,trawl
+IFREMER-Trawl-GP024711-F3072,IFREMER-Trawl,GP024711,trawl
+SEFSC-SeaMap-761901309-Cam1-3,SEFSC-SeaMap,761901309,fixed_camera
+SEFSC-SeaMap-761901309-Cam1-4,SEFSC-SeaMap,,fixed_camera
+SEFSC-SeaMap-761901309-Cam2-3,SEFSC-SeaMap,761901309,fixed_camera
+SEFSC-SeaMap-761901310-Cam1-1,SEFSC-SeaMap,761901310,fixed_camera
+SEFSC-SeaMap-761901310-Cam2-6,SEFSC-SeaMap,761901310,fixed_camera
+SEFSC-SeaMap-761901310-Cam3-5,SEFSC-SeaMap,761901310,fixed_camera
+CDFW-LakeCam-April-Tules1,CDFW-LakeCam,April-Tules,fixed_camera
+CDFW-LakeCam-June-Spiderblocks1,CDFW-LakeCam,June-SpiderBlocks,fixed_camera
+CDFW-LakeCam-Feb-Tules1,CDFW-LakeCam,Feb-Tules,fixed_camera

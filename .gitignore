@@ -1,0 +1,14 @@
+.Rproj.user
+.Rhistory
+.RData
+.httr-oauth
+.DS_Store
+.quarto
+.Renviron
+
+# Échantillon du client : jamais versionné, supprimé en fin de formation
+/data-client/
+.posit/
+
+# Données sources de FishTrack23 (lien vers le dépôt de préparation)
+/data-raw/fishtrack23

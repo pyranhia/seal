@@ -1,0 +1,27 @@
+# 1: Detection or Track-id,2: Video or Image Identifier,3: Unique Frame Identifier,4-7: Img-bbox(TL_x,TL_y,BR_x,BR_y),8: Detection or Length Confidence,9: Target Length (0 or -1 if invalid),10-11+: Repeated Species,Confidence Pairs or Attributes
+# metadata,"exported_by: ""dive:python""","exported_time: ""2026-05-20 10:00:00"""
+0,20260511_164500_000.jpg,0,1204,823,1447,944,1,-1,baudroie,1,(trk-atr) userCreated true
+1,20260511_164501_000.jpg,1,1534,234,1626,281,0.8058,-1,baudroie,0.8058
+2,20260511_164503_000.jpg,3,-101,592,251,768,1,-1,baudroie,1,(trk-atr) userCreated true
+3,20260511_164504_000.jpg,4,1098,70,1271,156,1,-1,baudroie,1,(trk-atr) userCreated true
+4,20260511_164505_000.jpg,5,1158,199,1256,248,0.3521,-1,merlu,0.3521
+5,20260511_164506_000.jpg,6,1518,457,1601,498,0.5382,-1,chinchard,0.5382,(atr) userModified true
+6,20260511_164507_000.jpg,7,43,445,127,487,1,-1,anchois,1,(trk-atr) userCreated true
+7,20260511_164507_000.jpg,7,1642,144,1990,319,0.1028,-1,baudroie,0.1028
+8,20260511_164508_000.jpg,8,26,803,112,846,0.4651,-1,baudroie,0.4651
+9,20260511_164509_000.jpg,9,841,505,998,583,1,-1,baudroie,1,(trk-atr) userCreated true
+10,20260511_164510_000.jpg,10,269,210,401,277,1,-1,baudroie,1,(trk-atr) userCreated true
+11,20260511_164511_000.jpg,11,35,402,116,443,0.6499,-1,baudroie,0.6499
+12,20260511_164512_000.jpg,12,487,175,601,232,1,-1,baudroie,1,(trk-atr) userCreated true
+13,20260511_164515_000.jpg,15,405,483,757,658,1,-1,baudroie,1,(trk-atr) userCreated true
+14,20260511_164516_000.jpg,16,1384,557,1758,744,0.4829,-1,baudroie,0.4829
+15,20260511_164517_000.jpg,17,653,764,935,905,0.3484,-1,merlu,0.3484
+16,20260511_164518_000.jpg,18,1402,523,1718,681,0.939,-1,baudroie,0.939
+17,20260511_164519_000.jpg,19,982,225,1063,265,1,-1,baudroie,1,(trk-atr) userCreated true
+18,20260511_164520_000.jpg,20,173,220,544,406,0.4658,-1,maquereau,0.4658
+19,20260511_164521_000.jpg,21,14,711,219,813,1,-1,maquereau,1,(trk-atr) userCreated true
+20,20260511_164522_000.jpg,22,91,519,277,612,1,-1,baudroie,1,(trk-atr) userCreated true
+21,20260511_164523_000.jpg,23,394,468,521,532,1,-1,baudroie,1,(trk-atr) userCreated true
+22,20260511_164524_000.jpg,24,1076,818,1243,901,1,-1,baudroie,1,(trk-atr) userCreated true
+23,20260511_164525_000.jpg,25,423,245,793,430,1,-1,baudroie,1,(trk-atr) userCreated true
+24,20260511_164528_000.jpg,28,29,529,226,627,0.7761,-1,merlu,0.7761,(atr) userModified true

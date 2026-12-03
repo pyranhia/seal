@@ -1,0 +1,11 @@
+^seal\.Rproj$
+^\.Rproj\.user$
+^LICENSE\.md$
+^CLAUDE\.md$
+^data-client$
+^\.Renviron$
+^data-raw$
+^exercices$
+^\.posit$
+^scripts$
+^man/figures/.*\.drawio$

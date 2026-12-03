@@ -1,0 +1,8 @@
+# 1: Detection or Track-id,2: Video or Image Identifier,3: Unique Frame Identifier,4-7: Img-bbox(TL_x,TL_y,BR_x,BR_y),8: Detection or Length Confidence,9: Target Length (0 or -1 if invalid),10-11+: Repeated Species,Confidence Pairs or Attributes
+# metadata,fps: 5.0
+0,00:00:11.400000,57,461,862,520,893,1.0,-1,maquereau,1.0
+1,00:00:20.000000,100,370,332,427,362,1.0,-1,maquereau,1.0
+1,00:00:20.200000,101,378,331,438,360,1.0,-1,maquereau,1.0
+1,00:00:20.400000,102,387,333,449,364,1.0,-1,maquereau,1.0
+1,00:00:20.600000,103,400,336,462,365,1.0,-1,maquereau,1.0
+2,00:00:01.600000,8,351,185,410,215,1.0,-1,maquereau,1.0

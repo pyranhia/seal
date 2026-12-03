@@ -1,0 +1,42 @@
+# 1: Detection or Track-id,2: Video or Image Identifier,3: Unique Frame Identifier,4-7: Img-bbox(TL_x,TL_y,BR_x,BR_y),8: Detection or Length Confidence,9: Target Length (0 or -1 if invalid),10-11+: Repeated Species,Confidence Pairs or Attributes
+# metadata,"exported_by: ""dive:python""","exported_time: ""2026-05-20 10:00:00"""
+0,20260504_143000_000.jpg,0,600,233,990,429,1,-1,grondin_rouge,1,(trk-atr) userCreated true
+1,20260504_143001_000.jpg,1,-150,255,219,439,0.8538,-1,grondin_rouge,0.8538
+2,20260504_143001_000.jpg,1,371,303,630,432,0.3554,-1,grondin_rouge,0.3554
+3,20260504_143003_000.jpg,3,393,548,507,605,0.3109,-1,grondin_rouge,0.3109,(atr) userModified true
+4,20260504_143003_000.jpg,3,412,257,761,431,0.9825,-1,chinchard,0.9825
+5,20260504_143003_000.jpg,3,918,478,1151,595,0.4539,-1,grondin_rouge,0.4539
+6,20260504_143003_000.jpg,3,1655,98,2032,286,0.2147,-1,merlu,0.2147
+7,20260504_143005_000.jpg,5,1803,515,2031,629,0.6875,-1,grondin_rouge,0.6875
+8,20260504_143006_000.jpg,6,728,305,912,397,0.5852,-1,tacaud,0.5852,(atr) userModified true
+9,20260504_143007_000.jpg,7,1694,498,1873,588,1,-1,tacaud,1,(trk-atr) userCreated true
+10,20260504_143007_000.jpg,7,41,624,340,774,0.7615,-1,grondin_rouge,0.7615
+11,20260504_143008_000.jpg,8,1414,609,1591,697,0.7209,-1,grondin_rouge,0.7209
+12,20260504_143008_000.jpg,8,168,376,376,480,0.8207,-1,grondin_rouge,0.8207,(atr) userModified true
+13,20260504_143008_000.jpg,8,850,744,1058,848,0.6689,-1,sole,0.6689
+14,20260504_143009_000.jpg,9,896,258,1063,342,0.4898,-1,grondin_rouge,0.4898
+15,20260504_143010_000.jpg,10,-44,286,156,386,0.5966,-1,grondin_rouge,0.5966
+16,20260504_143010_000.jpg,10,1718,616,2004,759,1,-1,merlu,1,(trk-atr) userCreated true
+17,20260504_143010_000.jpg,10,488,221,771,362,1,-1,cardine,1,(trk-atr) userCreated true
+18,20260504_143010_000.jpg,10,1295,211,1501,314,0.5386,-1,grondin_rouge,0.5386
+19,20260504_143012_000.jpg,12,969,818,1053,860,0.1401,-1,grondin_rouge,0.1401
+20,20260504_143013_000.jpg,13,16,224,356,394,1,-1,chinchard,1,(trk-atr) userCreated true
+21,20260504_143013_000.jpg,13,1495,681,1841,854,1,-1,grondin_rouge,1,(trk-atr) userCreated true
+22,20260504_143015_000.jpg,15,828,575,1020,671,1,-1,grondin_rouge,1,(trk-atr) userCreated true
+23,20260504_143016_000.jpg,16,188,509,518,674,0.8134,-1,grondin_rouge,0.8134
+24,20260504_143017_000.jpg,17,358,331,487,396,0.674,-1,maquereau,0.674
+25,20260504_143017_000.jpg,17,1410,345,1754,517,1,-1,grondin_rouge,1,(trk-atr) userCreated true
+26,20260504_143018_000.jpg,18,88,493,389,644,1,-1,grondin_rouge,1,(trk-atr) userCreated true
+27,20260504_143019_000.jpg,19,473,603,587,660,0.1446,-1,grondin_rouge,0.1446
+28,20260504_143021_000.jpg,21,852,132,1191,301,0.3855,-1,merlu,0.3855,(atr) userModified true
+29,20260504_143022_000.jpg,22,1556,157,1819,289,0.5387,-1,grondin_rouge,0.5387
+30,20260504_143023_000.jpg,23,1852,311,1952,362,1,-1,tacaud,1,(trk-atr) userCreated true
+31,20260504_143023_000.jpg,23,1803,587,1886,629,1,-1,grondin_rouge,1,(trk-atr) userCreated true
+32,20260504_143025_000.jpg,25,1717,803,1824,857,0.5953,-1,sardine,0.5953
+33,20260504_143025_000.jpg,25,27,119,337,274,0.2745,-1,grondin_rouge,0.2745
+34,20260504_143026_000.jpg,26,27,432,280,559,1,-1,grondin_rouge,1,(trk-atr) userCreated true
+35,20260504_143026_000.jpg,26,1249,632,1607,811,1,-1,grondin_rouge,1,(trk-atr) userCreated true
+36,20260504_143027_000.jpg,27,1127,724,1383,852,1,-1,grondin_rouge,1,(trk-atr) userCreated true
+37,20260504_143027_000.jpg,27,663,683,935,819,0.3735,-1,grondin_rouge,0.3735,(atr) userModified true
+38,20260504_143028_000.jpg,28,1314,192,1484,277,0.5255,-1,grondin_rouge,0.5255,(atr) userModified true
+39,20260504_143029_000.jpg,29,1322,358,1627,511,1,-1,grondin_rouge,1,(trk-atr) userCreated true

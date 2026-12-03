@@ -1,0 +1,72 @@
+# =============================================================================
+# check_leakage(): is a unit on several sides of a split?
+# =============================================================================
+# Reads the output of make_split(). For each level named in units, counts
+# the units present on more than one side. 0 is expected for the unit of the
+# split and every finer level: anything else is leakage. Also gives the
+# composition of each side, species by species.
+
+# ---- Units on several sides, for one level -------------------------------------
+# det: the output of make_split(). unit: the name of one column of det.
+#' @noRd
+count_shared <- function(det, unit) {
+  # 1. Number of sides of each unit.
+  sides <- det |>
+    dplyr::group_by(dplyr::across(dplyr::all_of(unit))) |>
+    dplyr::summarise(n_sides = dplyr::n_distinct(side)) |>
+    dplyr::ungroup()
+
+  # 2. One row for this level: number of units, and of units on more than
+  #    one side. sum() of TRUE/FALSE counts the TRUE.
+  tibble::tibble(
+    unit = unit,
+    n_units = nrow(sides),
+    n_shared = sum(sides$n_sides > 1)
+  )
+}
+
+#' Check that no unit sits on several sides of a split
+#'
+#' For each level named in `units`, counts the units present on more than
+#' one side (train, validation, test). 0 is expected for the unit of the
+#' split and every finer level. Also gives the composition of each side:
+#' the number and share of the detections of each species.
+#'
+#' @param det The detections with their column `side`, from [make_split()].
+#'   Columns used: `side`, `video`, `track_id` and the columns named in
+#'   `units`.
+#' @param units The levels to check: names of columns of `det`, plus
+#'   `"track"` (`video` and `track_id` together), added by the function.
+#'
+#' @return A list with `shared`: a tibble with one row per level and the
+#'   columns `unit`, `n_units` (number of units) and `n_shared` (number of
+#'   units on more than one side); and `species`: a tibble with one row per
+#'   side and species, the columns `side`, `species`, `n` (number of
+#'   detections, 0 when the species is absent from the side) and `pct`
+#'   (share of the detections of the side, in %), sorted by side then
+#'   species.
+#' @export
+check_leakage <- function(det, units) {
+  # 1. The track key: the same track_id in two videos is two tracks.
+  d <- det |>
+    dplyr::mutate(track = stringr::str_c(video, " ", track_id))
+
+  # 2. One row per level, stacked.
+  shared <- units |>
+    purrr::map(\(unit) count_shared(d, unit)) |>
+    purrr::list_rbind()
+
+  # 3. Number of detections of each species on each side. complete() adds
+  #    the missing pairs with n = 0: a species absent from a side shows.
+  counts <- det |>
+    dplyr::count(side, species) |>
+    tidyr::complete(side, species, fill = list(n = 0L))
+
+  # 4. Share of each species in its side, in %.
+  species <- counts |>
+    dplyr::group_by(side) |>
+    dplyr::mutate(pct = 100 * n / sum(n)) |>
+    dplyr::ungroup()
+
+  list(shared = shared, species = species)
+}

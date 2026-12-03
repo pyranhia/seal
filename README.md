@@ -1,0 +1,79 @@
+# seal
+
+Package R pour préparer les exports VIAME, construire des splits sans fuite et suivre les entraînements dans MLflow.
+
+## Carte du package
+
+![Carte du package : les étapes du fil rouge, leurs fonctions, et ce dont chaque fonction dépend (VIAME, MLflow, R pur ou dplyr du script).](man/figures/carte_seal.png)
+
+### Le fil rouge
+
+```
+export VIAME (CSV)
+  → lecture, contrôle ............ read_viame_csv(), read_labels(), validate_viame(), stop_on_errors()
+  → métadonnées des vidéos ....... join_metadata()
+  → clusters de tracks, fuite .... build_clusters(), measure_leakage()
+  → split, vérification .......... make_split(), check_leakage()
+  → listes pour viame train ...... write_viame_lists()
+  → empreinte du jeu ............. dataset_fingerprint()
+  → entraînement VIAME (hors R)
+  → suivi dans MLflow ............ log_viame_run()
+```
+
+En amont, pour les fichiers bruts : `inventory_files()`, `check_metadata()`.
+
+### Fonctions exposées
+
+| Fonction | Rôle | Dépend de VIAME |
+|---|---|---|
+| `inventory_files()` | Liste les fichiers d'une arborescence (chemin, nom, extension, taille) sans les ouvrir | Non |
+| `check_metadata()` | Renvoie les fichiers dont le dossier n'a pas une métadonnée indispensable | Non |
+| `read_viame_csv()` | Lit un CSV VIAME (lignes `#` optionnelles, nombre variable de paires espèce/score) : détections, paires, lignes rejetées, résumé | **Oui** : format CSV |
+| `read_labels()` | Lit un fichier `labels.txt` | **Oui** : format `labels.txt` |
+| `validate_viame()` | Rapport des anomalies : `report` (une ligne par règle) et `details` (une ligne par élément fautif) | **Oui** : format CSV |
+| `stop_on_errors()` | S'arrête si le rapport contient une erreur, et nomme chaque règle | Non |
+| `join_metadata()` | Ajoute aux détections les métadonnées de leur vidéo. S'arrête si une vidéo n'en a pas ou en a plusieurs | Non |
+| `build_clusters()` | Regroupe les tracks qui partagent au moins une image | Non |
+| `measure_leakage()` | Mesure la fuite d'un split aléatoire selon l'unité : images, tracks et vidéos partagées | Non |
+| `make_split()` | Split train, validation, test par `split_unit` (six méthodes), stratifié par espèce dominante, avec listes imposées | Non |
+| `check_leakage()` | Vérifie qu'aucune unité n'est dans deux jeux, et donne la composition par espèce de chaque jeu | Non |
+| `write_viame_lists()` | Écrit les listes d'images et de vérités pour `viame train` (`--validation-list`, `--test-list`) | **Oui** : options de `viame train`, version récente |
+| `dataset_fingerprint()` | Calcule une empreinte MD5 pour tous les fichiers d'un dossier. Dans les listes de `write_viame_lists()`, seuls le dossier et le nom de chaque chemin comptent : même empreinte sur toutes les machines | Non |
+| `log_viame_run()` | Enregistre a posteriori un entraînement dans MLflow | **Oui**, mais ne casse jamais (voir plus bas) |
+
+### Plomberie interne
+
+- **Lecture du CSV** : `read_viame_csv()` enchaîne de petites fonctions internes, une par étape (`count_fields()`, `split_pairs()`, `build_detections()`…). Les contrôles de lecture (`check_field_count()`, `check_non_numeric()`, `check_image_id()`) alimentent `problems`.
+- **Règles de `validate_viame()`** : une fonction interne `check_<rule>()` par règle, qui finit par `flag_rows()`. Le niveau de chaque règle n'est écrit qu'à un endroit, dans la table `viame_rules`. Ajouter une règle, c'est une fonction `check_<rule>()` et une ligne dans `viame_rules`.
+- **Tirage de `make_split()`** : `unit_stratum()` (espèce dominante d'une unité), `draw_sides()` (tirage par strate), `cutoff_sides()` (coupure temporelle).
+- **Lectures en bonus de `log_viame_run()`** : `read_train_info()` lit `train_info.json` (netharn), `read_model_card()` lit `MODEL_CARD.md` (versions récentes), et `clean_paths()` retire les chemins absolus des fichiers texte. Si une lecture échoue ou ne trouve rien, un avertissement est émis et le run est quand même enregistré.
+- **`R/globals.R`** : déclare les noms de colonnes utilisés dans dplyr (`globalVariables()`).
+
+### Ce qui dépend de VIAME
+
+C'est ici qu'il faut regarder quand VIAME change de version.
+
+1. **Le format CSV** (`read_viame_csv()`, `validate_viame()`). C'est le format le plus stable : c'est aussi celui des annotations en entrée de l'entraînement.
+2. **`labels.txt`** (`read_labels()`).
+3. **Les listes de `viame train`** (`write_viame_lists()`). C'est le point le plus fragile. Les options `--validation-list` et `--test-list` n'existent pas dans les binaires 0.22.x. Elles marchent avec la 0.23.5 installée par pip. Format écrit : une ligne par image, chemins absolus, et une liste de CSV appariée ligne à ligne. En train, le CSV d'origine : à l'entraînement, VIAME rapproche les images du CSV par leur nom de fichier. En validation et en test, un CSV par image (ses seules lignes, numéro de frame à 0) dans `truth_validation/` et `truth_test/` : l'évaluation finale apparie par position dans la ligne, une image seule étant la frame 0. Si VIAME tourne sur une autre machine (tour Windows, cluster Linux) où le NAS est monté ailleurs, `path_from` et `path_to` remplacent le début des chemins écrits ; le séparateur suit celui de `path_to` (`\` s'il en contient un). Testé au mini essai YOLO (30/11/2026). Reste à tester : une image vide en validation ou en test.
+4. **Les sorties d'entraînement** (lectures en bonus de `log_viame_run()`). Si le format change, rien ne casse : le socle est enregistré (split, arguments, empreinte MD5 du modèle, fichiers texte en artefacts), avec un avertissement. La version de VIAME n'apparaît dans aucune sortie : elle se passe toujours en argument.
+
+Tout le reste (inventaire, métadonnées, clusters, split, fuite, empreinte) est du R pur. Ces fonctions ne dépendent pas de VIAME.
+
+### Quand VIAME change de version
+
+1. Lancer un entraînement court avec la nouvelle version.
+2. Lancer `devtools::test()`. Un test qui échoue montre la fonction à corriger.
+3. Lancer `log_viame_run()` sur la nouvelle sortie. Un avertissement sur les lectures en bonus veut dire que le format des sorties a changé. Le run est enregistré quand même.
+4. Si `viame train` refuse les listes, regarder `write_viame_lists()` et l'aide de `viame train`.
+
+### Ce qui n'est pas dans le package
+
+Ces étapes s'écrivent en dplyr dans les scripts : le comptage des groupes par niveau, les filtres par site ou par espèce, le suivi des détections validées et la troncature du train (par image, train seulement).
+
+### Données de test
+
+- `inst/extdata/synthetic/` : jeu synthétique propre, un CSV par vidéo, avec `metadata.csv` et `labels.txt`.
+- `inst/extdata/dive_like/` : arborescence d'exports inventée (dossiers par station, par espèce et par classe, images vides, images en double), sans aucune donnée réelle.
+- `data-raw/` : les générateurs de ces deux jeux.
+- `tests/testthat/fixtures/` : faux `train_info.json` et `MODEL_CARD.md`.

@@ -1,0 +1,32 @@
+Package: seal
+Title: Prepare VIAME Training Data and Track Training in MLflow
+Version: 0.0.0.9000
+Authors@R: 
+    person("Thelma", "Panaïotis", , "thelma.panaiotis@pyranhia.eu", role = c("aut", "cre", "cph"))
+Description: Tools to inventory video and image collections and check
+    their metadata, read and validate VIAME CSV exports, build
+    train, validation and test splits at a chosen grouping level
+    without data leakage, and log VIAME training runs to MLflow.
+License: MIT + file LICENSE
+Config/roxygen2/version: 8.1.1
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Suggests: 
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+URL: https://github.com/pyranhia/seal
+BugReports: https://github.com/pyranhia/seal/issues
+Depends:
+    R (>= 4.5.0)
+Imports:
+    dplyr,
+    igraph,
+    jsonlite,
+    mlflow,
+    purrr,
+    readr,
+    stringr,
+    tibble,
+    tidyr,
+    utils,
+    withr
