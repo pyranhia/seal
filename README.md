@@ -32,7 +32,7 @@ En amont, pour les fichiers bruts : `inventory_files()`, `check_metadata()`.
 | Fonction | Rôle | Dépend de VIAME |
 |---|---|---|
 | `inventory_files()` | Liste les fichiers d'une arborescence (chemin, nom, extension, taille) sans les ouvrir | Non |
-| `check_metadata()` | Renvoie les fichiers dont le dossier n'a pas une métadonnée indispensable | Non |
+| `check_metadata()` | Renvoie les dossiers qui n'ont pas une métadonnée indispensable, une ligne par métadonnée manquante | Non |
 | `read_viame_csv()` | Lit un CSV VIAME (lignes `#` optionnelles, nombre variable de paires espèce/score) : détections, paires, lignes rejetées, résumé | **Oui** : format CSV |
 | `read_labels()` | Lit un fichier `labels.txt` | **Oui** : format `labels.txt` |
 | `validate_viame()` | Rapport des anomalies : `report` (une ligne par règle) et `details` (une ligne par élément fautif) | **Oui** : format CSV |

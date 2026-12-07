@@ -2,7 +2,7 @@
 % Please edit documentation in R/check_metadata.R
 \name{check_metadata}
 \alias{check_metadata}
-\title{List the files that miss a required metadata}
+\title{List the folders that miss a required metadata}
 \usage{
 check_metadata(files, meta, required)
 }
@@ -17,16 +17,17 @@ written as in the paths of \code{files}.}
 e.g. \code{c("station", "vessel")}.}
 }
 \value{
-A tibble with one row per file and per missing metadata:
+A tibble with one row per folder and per missing metadata:
 \itemize{
-\item \code{path}: path of the file, as in \code{files};
-\item \code{folder}: its folder;
+\item \code{folder}: the folder, as in the paths of \code{files};
 \item \code{metadata}: name of the missing metadata, one of \code{required}.
 }
 
-No row when nothing is missing.
+Folders in the order of \code{files}, then metadata in the order of
+\code{required}. No row when nothing is missing.
 }
 \description{
-Gives each file the metadata of its folder, then lists the required
-metadata that are empty. A folder with no row in \code{meta} misses all of them.
+Gives each file the metadata of its folder, then lists, for each folder,
+the required metadata that are empty. A folder with no row in \code{meta} misses
+all of them. Only the folders that hold files are checked.
 }

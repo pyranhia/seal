@@ -1,11 +1,12 @@
 # =============================================================================
-# check_metadata(): the files that miss a required metadata
+# check_metadata(): the folders that miss a required metadata
 # =============================================================================
 
-#' List the files that miss a required metadata
+#' List the folders that miss a required metadata
 #'
-#' Gives each file the metadata of its folder, then lists the required
-#' metadata that are empty. A folder with no row in `meta` misses all of them.
+#' Gives each file the metadata of its folder, then lists, for each folder,
+#' the required metadata that are empty. A folder with no row in `meta` misses
+#' all of them. Only the folders that hold files are checked.
 #'
 #' @param files The inventory of the files, from [inventory_files()], with a
 #'   column `path` relative to the inventoried folder.
@@ -14,12 +15,12 @@
 #' @param required Names of the columns of `meta` that every file must have,
 #'   e.g. `c("station", "vessel")`.
 #'
-#' @return A tibble with one row per file and per missing metadata:
-#'   * `path`: path of the file, as in `files`;
-#'   * `folder`: its folder;
+#' @return A tibble with one row per folder and per missing metadata:
+#'   * `folder`: the folder, as in the paths of `files`;
 #'   * `metadata`: name of the missing metadata, one of `required`.
 #'
-#'   No row when nothing is missing.
+#'   Folders in the order of `files`, then metadata in the order of
+#'   `required`. No row when nothing is missing.
 #' @export
 check_metadata <- function(files, meta, required) {
   # In the package, dplyr and tidyr functions are written with their prefix
@@ -50,9 +51,11 @@ check_metadata <- function(files, meta, required) {
     dplyr::mutate(dplyr::across(dplyr::all_of(required), as.character)) |>
     tidyr::pivot_longer(dplyr::all_of(required), names_to = "metadata")
 
-  # 4. Only the empty cells, with the columns path, folder, metadata.
-  #    Result: 593 rows, 281 with metadata "station" and 312 with "vessel".
+  # 4. Only the empty cells, then one row per folder and per metadata: the
+  #    files of a folder share its row of meta, so they miss the same ones.
+  #    Result: 19 rows in dive_like, 9 with metadata "station" and 10 with
+  #    "vessel".
   long |>
     dplyr::filter(is.na(value)) |>
-    dplyr::select(path, folder, metadata)
+    dplyr::distinct(folder, metadata)
 }

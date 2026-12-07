@@ -22,29 +22,30 @@ ft_meta <- system.file(
 )
 
 # ---- The three holes, and nothing else ---------------------------------------
-# Each folder has 2 files (a CSV and a video). With station and vessel
+# The table has one row per folder, so check_metadata() checks folders, not
+# files: one row per folder and per missing metadata. With station and vessel
 # required:
-# - Cam2-1 (no row): 2 files x 2 metadata = 4 rows;
-# - SpiderBlocks1 (case): 2 files x 2 metadata = 4 rows;
-# - Cam1-4 (station empty): 2 files x station = 2 rows.
-# 10 rows in all. The 10 other folders do not show.
+# - Cam2-1 (no row in the table): station and vessel, 2 rows;
+# - SpiderBlocks1 (case): station and vessel, 2 rows;
+# - Cam1-4 (station empty): station, 1 row.
+# 5 rows in all. The 10 other folders do not show.
+# Order: folders as in the inventory (sorted by path), then metadata in the
+# order of required.
 test_that("check_metadata() finds the three holes of the FishTrack23 copy", {
   files <- inventory_files(ft_dir)
   meta <- readr::read_csv(ft_meta, show_col_types = FALSE)
 
   res <- check_metadata(files, meta, required = c("station", "vessel"))
 
-  # One row per folder and per missing metadata, with its number of files.
-  # count() sorts by folder, then by metadata.
   expected <- tibble::tribble(
-    ~folder                           , ~metadata , ~n ,
-    "CDFW-LakeCam-June-SpiderBlocks1" , "station" ,  2L ,
-    "CDFW-LakeCam-June-SpiderBlocks1" , "vessel"  ,  2L ,
-    "SEFSC-SeaMap-761901309-Cam1-4"   , "station" ,  2L ,
-    "SEFSC-SeaMap-761901310-Cam2-1"   , "station" ,  2L ,
-    "SEFSC-SeaMap-761901310-Cam2-1"   , "vessel"  ,  2L
+    ~folder                           , ~metadata ,
+    "CDFW-LakeCam-June-SpiderBlocks1" , "station" ,
+    "CDFW-LakeCam-June-SpiderBlocks1" , "vessel"  ,
+    "SEFSC-SeaMap-761901309-Cam1-4"   , "station" ,
+    "SEFSC-SeaMap-761901310-Cam2-1"   , "station" ,
+    "SEFSC-SeaMap-761901310-Cam2-1"   , "vessel"
   )
-  expect_equal(count(res, folder, metadata), expected)
+  expect_equal(res, expected)
 })
 
 # ---- The other half of the typo ----------------------------------------------
