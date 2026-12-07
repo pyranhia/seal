@@ -135,6 +135,94 @@ test_that("unit_stratum: dominant species, alphabetical order on a tie", {
   )
 })
 
+# ---- Units without detection: stratum "none" -----------------------------------
+# A video without any detection is not in the VIAME CSV. The script adds it to
+# det from the metadata table: one row with species NA (anti_join() of the
+# metadata on det, then bind_rows()).
+#   station  species
+#   S1       cod
+#   S1       NA       <- an empty video of S1
+#   S1       NA       <- another empty video of S1
+#   S2       NA       <- S2 has no detection at all
+# S1: stratum cod, even if its NA rows outnumber its fish.
+# S2: stratum "none".
+test_that("unit_stratum: a unit without detection is in stratum none", {
+  # fmt: skip
+  det <- tibble::tribble(
+    ~station, ~species,
+    "S1",      "cod",
+    "S1",      NA,
+    "S1",      NA,
+    "S2",      NA
+  )
+  expect_equal(
+    unit_stratum(det, "station"),
+    tibble::tibble(station = c("S1", "S2"), stratum = c("cod", "none"))
+  )
+})
+
+# A split by station: empty stations are drawn like the others, in their own
+# stratum "none". Four stations of cod, two empty (one row each, species NA,
+# cluster_id NA: build_clusters() gives no cluster to a video without track).
+# prop_test = 0.5:
+#   cod:  round(0.5 * 4) = 2 in test, 2 in train
+#   none: round(0.5 * 2) = 1 in test, 1 in train
+# Which station goes where depends on the draw. The counts per stratum do not.
+# Without the "none" stratum, the two empty stations would have no stratum
+# (NA), or would join the queue of cod.
+test_that("make_split: empty stations are drawn in their own stratum", {
+  # fmt: skip
+  det <- tibble::tribble(
+    ~video, ~cluster_id, ~station, ~species,
+    "V1",   "V1_C01",    "S1",      "cod",
+    "V2",   "V2_C01",    "S2",      "cod",
+    "V3",   "V3_C01",    "S3",      "cod",
+    "V4",   "V4_C01",    "S4",      "cod",
+    "V5",   NA,          "S5",      NA,
+    "V6",   NA,          "S6",      NA
+  )
+  s <- make_split(det, split_unit = "station", prop_test = 0.5)
+
+  # det unchanged, plus side: the empty rows keep their side
+  expect_equal(dplyr::select(s, -side), det)
+  # one row per station: count() puts the TRUE group (empty) after FALSE
+  expect_equal(
+    s |>
+      dplyr::mutate(empty = is.na(species)) |>
+      dplyr::count(empty, side),
+    tibble::tibble(
+      empty = c(FALSE, FALSE, TRUE, TRUE),
+      side = c("test", "train", "test", "train"),
+      n = c(2L, 2L, 1L, 1L)
+    )
+  )
+})
+
+# A split by cluster: a video without detection has no cluster (cluster_id
+# NA). Its images would have a near copy in another side if the video had
+# fish; an empty video is not drawn, it goes to train. Its NA cluster_id must
+# not stop the function (stop on a missing unit value, for the rows with
+# fish only).
+#   video  cluster_id  species
+#   V1     V1_C01      cod
+#   V1     V1_C02      cod
+#   V2     NA          NA      <- empty video: train
+# prop_test = 0.5: one cluster of V1 in test, the other in train.
+test_that("make_split: empty videos go to train in a split by cluster", {
+  # fmt: skip
+  det <- tibble::tribble(
+    ~video, ~cluster_id, ~species,
+    "V1",   "V1_C01",    "cod",
+    "V1",   "V1_C02",    "cod",
+    "V2",   NA,          NA
+  )
+  s <- make_split(det, split_unit = "cluster_id", prop_test = 0.5)
+
+  expect_equal(dplyr::select(s, -side), det)
+  expect_equal(s$side[3], "train")
+  expect_setequal(s$side[1:2], c("train", "test"))
+})
+
 # ---- Stratified draw: one queue per stratum ------------------------------------
 # Three stations of cod and three of hake, one detection each (so the
 # stratum of a station is its species). prop_test = 0.5.

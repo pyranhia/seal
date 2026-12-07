@@ -18,7 +18,8 @@ make_split(
 \arguments{
 \item{det}{The detections, one row per detection, with the column named
 in \code{split_unit} and the columns \code{species}, \code{video} and \code{cluster_id}
-(from \code{\link[=build_clusters]{build_clusters()}}).}
+(from \code{\link[=build_clusters]{build_clusters()}}). Plus one row per video without detection,
+with \code{species} set to \code{NA}.}
 
 \item{split_unit}{The unit to draw: the name of a column of \code{det}
 (\code{"cluster_id"}, \code{"station"}, \code{"vessel"}...), or two names for a
@@ -87,4 +88,12 @@ cluster sits in several units, and names it. A video belongs to a single
 station, so a station or a vessel never cuts a cluster: the stop
 catches a failed join of the metadata, or a free column finer than the
 video.
+
+A video without any detection is not in the VIAME CSV: add it to \code{det}
+from the metadata table, as one row with \code{species} and \code{cluster_id} set
+to \code{NA} (\code{\link[dplyr:anti_join]{dplyr::anti_join()}}, then \code{\link[dplyr:bind_rows]{dplyr::bind_rows()}}). Split by
+station, vessel, free column or date: a unit without detection is drawn
+like the others, in the stratum \code{"none"}, and its empty videos follow it.
+Split by cluster: the empty videos are not drawn, they go to train (a
+cluster split spreads a video over the sides).
 }

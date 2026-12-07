@@ -8,20 +8,34 @@
 # One row per unit, with its stratum: the species with the most detections in
 # the unit. On a tie, alphabetical order decides. arrange() sorts text in the
 # "C" locale: capitals come before lower case ("Cod" before "bass").
+# A row with species NA is a video without detection, added by the script from
+# the metadata table. It does not count in the dominant species. A unit with
+# no detection at all gets the stratum "none".
 #' @noRd
 unit_stratum <- function(det, split_unit) {
-  # 1. Number of detections of each species in each unit.
+  # 1. Number of detections of each species in each unit, without the rows
+  #    of empty videos.
   counts <- det |>
+    dplyr::filter(!is.na(species)) |>
     dplyr::count(dplyr::across(dplyr::all_of(c(split_unit, "species"))))
 
   # 2. In each unit, most detections first, then alphabetical order: the
   #    first row is the stratum.
-  counts |>
+  strata <- counts |>
     dplyr::group_by(dplyr::across(dplyr::all_of(split_unit))) |>
     dplyr::arrange(dplyr::desc(n), species, .by_group = TRUE) |>
     dplyr::slice_head(n = 1) |>
     dplyr::ungroup() |>
     dplyr::select(dplyr::all_of(split_unit), stratum = species)
+
+  # 3. Every unit, with "none" for the units without detection. Sorted by
+  #    unit, as group_by() did: the order of the units feeds the draw, so the
+  #    same seed gives the same split as before on data without empty units.
+  det |>
+    dplyr::distinct(dplyr::across(dplyr::all_of(split_unit))) |>
+    dplyr::left_join(strata, by = split_unit) |>
+    dplyr::mutate(stratum = dplyr::coalesce(stratum, "none")) |>
+    dplyr::arrange(dplyr::across(dplyr::all_of(split_unit)))
 }
 
 # ---- Sides by random draw ------------------------------------------------------
@@ -269,9 +283,18 @@ cutoff_sides <- function(det, split_unit, cutoff) {
 #' catches a failed join of the metadata, or a free column finer than the
 #' video.
 #'
+#' A video without any detection is not in the VIAME CSV: add it to `det`
+#' from the metadata table, as one row with `species` and `cluster_id` set
+#' to `NA` ([dplyr::anti_join()], then [dplyr::bind_rows()]). Split by
+#' station, vessel, free column or date: a unit without detection is drawn
+#' like the others, in the stratum `"none"`, and its empty videos follow it.
+#' Split by cluster: the empty videos are not drawn, they go to train (a
+#' cluster split spreads a video over the sides).
+#'
 #' @param det The detections, one row per detection, with the column named
 #'   in `split_unit` and the columns `species`, `video` and `cluster_id`
-#'   (from [build_clusters()]).
+#'   (from [build_clusters()]). Plus one row per video without detection,
+#'   with `species` set to `NA`.
 #' @param split_unit The unit to draw: the name of a column of `det`
 #'   (`"cluster_id"`, `"station"`, `"vessel"`...), or two names for a
 #'   nested split (`c("vessel", "station")`): whole vessels in test, drawn
@@ -360,6 +383,15 @@ make_split <- function(
       call. = FALSE
     )
   }
+
+  #    Split by cluster: a video without detection (row with species NA,
+  #    added from the metadata table) has no cluster. It is not drawn: it
+  #    goes to train, since a cluster split spreads a video over the sides
+  #    (decision of 02/12/2026). Set aside here, back at step 5. det_all
+  #    keeps every row, for the output.
+  det_all <- det
+  empty_video <- identical(split_unit, "cluster_id") & is.na(det$species)
+  det <- det[!empty_video, ]
 
   #    A missing unit value (NA) would be drawn as one more unit: all the
   #    detections without a unit would go to the same side together. Stop
@@ -502,6 +534,8 @@ make_split <- function(
   # 5. Each detection takes the side of its unit. left_join() keeps the rows
   #    of det in their order, and each unit appears once in units: no row is
   #    duplicated. The stratum was only needed for the draw and the warning.
+  #    The empty videos set aside in a split by cluster go to train.
   units <- dplyr::select(units, -stratum)
-  dplyr::left_join(det, units, by = split_unit)
+  dplyr::left_join(det_all, units, by = split_unit) |>
+    dplyr::mutate(side = dplyr::if_else(empty_video, "train", side))
 }
