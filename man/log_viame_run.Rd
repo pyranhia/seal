@@ -72,7 +72,10 @@ not recorded.}
 \code{list(annotator = "Camille")}.}
 }
 \value{
-The identifier of the run.
+The identifier of the run, invisibly. If a finished run with the
+same \code{name} already exists in \code{experiment}, no new run is recorded: a
+message names it, and its identifier is returned. A failed or deleted
+run of that name does not count.
 }
 \description{
 Records a finished VIAME training as one MLflow run, with the fingerprint of

@@ -233,7 +233,10 @@ read_model_card <- function(output_dir) {
 #' @param tags Named list of free tags (text), for example
 #'   `list(annotator = "Camille")`.
 #'
-#' @return The identifier of the run.
+#' @return The identifier of the run, invisibly. If a finished run with the
+#'   same `name` already exists in `experiment`, no new run is recorded: a
+#'   message names it, and its identifier is returned. A failed or deleted
+#'   run of that name does not count.
 #' @export
 log_viame_run <- function(
   name,
@@ -374,6 +377,34 @@ log_viame_run <- function(
     }
   )
 
+  #    2b. A finished run with the same name in the experiment (the script
+  #        run twice from the top): no second run. Its identifier is returned
+  #        instead, so that the rest of the script works the same way. A
+  #        failed run does not count: it did not record everything, and the
+  #        training can be recorded again. mlflow_search_runs() looks in the
+  #        experiment set at step 2, and leaves out deleted runs.
+  #        Result: a table with one row per finished run of that name,
+  #        usually none.
+  existing <- mlflow::mlflow_search_runs(
+    filter = paste0(
+      "attributes.run_name = '",
+      name,
+      "' AND attributes.status = 'FINISHED'"
+    )
+  )
+  if (nrow(existing) > 0) {
+    message(
+      "A run named ",
+      name,
+      " already exists in ",
+      experiment,
+      " (",
+      existing$run_uuid[1],
+      "): no new run recorded."
+    )
+    return(invisible(existing$run_uuid[1]))
+  }
+
   # 3. Open the run. It is closed whatever happens when the function exits:
   #    status stays "FAILED" if an error stops the recording, and becomes
   #    "FINISHED" on the last line before the return.
@@ -496,5 +527,5 @@ log_viame_run <- function(
   }
 
   status <- "FINISHED"
-  run$run_uuid
+  invisible(run$run_uuid)
 }

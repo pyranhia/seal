@@ -201,10 +201,11 @@ test_that("log_viame_run() records parameters, metrics and tags", {
 test_that("log_viame_run() records the note as the description of the run", {
   skip_if_no_mlflow()
 
-  # A run with a note, and a run without (note = NULL, the default).
+  # A run with a note, and a run without (note = NULL, the default). Two
+  # names: with the same one, the second call would give back the first run.
   run_with <- fake_run(note = "First try, train truncated to 200 images")
   withr::defer(mlflow::mlflow_delete_run(run_with))
-  run_without <- fake_run()
+  run_without <- fake_run(name = "yolo_station_seed1_no_note")
   withr::defer(mlflow::mlflow_delete_run(run_without))
 
   tags_with <- mlflow::mlflow_get_run(run_with)$tags[[1]]
@@ -480,6 +481,47 @@ test_that("log_viame_run() records the fingerprint of each model file as a tag",
 
   # The model is not sent: no artifact (no text file either here).
   expect_identical(nrow(mlflow::mlflow_list_artifacts(run_id = run_id)), 0L)
+})
+
+test_that("log_viame_run() does not record a second run with the same name", {
+  skip_if_no_mlflow()
+
+  # A first run, recorded as usual (name of fake_run(): "yolo_station_seed1").
+  first_id <- fake_run()
+  withr::defer(mlflow::mlflow_delete_run(first_id))
+
+  # The same call again, as when the script is run twice from the top. The
+  # message must name the run that already exists. The assignment happens
+  # even if expect_message() fails.
+  expect_message(
+    second_id <- fake_run(),
+    "yolo_station_seed1",
+    fixed = TRUE
+  )
+  # Without the check, the second call opens a new run: it is deleted too,
+  # so that it does not stay in "seal-tests" and change the other tests.
+  withr::defer(
+    if (!identical(second_id, first_id)) mlflow::mlflow_delete_run(second_id)
+  )
+
+  # The second call gives the identifier of the first run.
+  expect_identical(second_id, first_id)
+
+  # Only one finished run with this name in the experiment. mlflow_search_runs()
+  # leaves out deleted runs by default (run_view_type = "ACTIVE_ONLY"). Failed
+  # runs are left out by the filter: they do not count as a duplicate, and
+  # some can stay in "seal-tests" from a test stopped by an error.
+  experiment_id <- mlflow::mlflow_get_experiment(
+    name = "seal-tests"
+  )$experiment_id
+  runs <- mlflow::mlflow_search_runs(
+    filter = paste(
+      "attributes.run_name = 'yolo_station_seed1'",
+      "AND attributes.status = 'FINISHED'"
+    ),
+    experiment_ids = experiment_id
+  )
+  expect_identical(nrow(runs), 1L)
 })
 
 test_that("log_viame_run() stops when a unit of split_unit is on several sides", {
