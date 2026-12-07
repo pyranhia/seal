@@ -210,7 +210,9 @@ read_model_card <- function(output_dir) {
 #'   exist).
 #' @param split The split, as returned by [make_split()] (with a `side`
 #'   column), as given to VIAME: after the truncation of the train, if any.
-#'   The number of detections (rows) and of units on each side are recorded
+#'   The number of detections (rows with a species: a row with `species`
+#'   set to `NA` is a video without detection) and of units on each side
+#'   are recorded
 #'   as the parameters `n_detections_<side>` and `n_units_<side>`, 0 for a
 #'   side with no detection.
 #' @param split_unit Unit of the split, as given to [make_split()]. Nested
@@ -324,13 +326,15 @@ log_viame_run <- function(
     )
   }
 
-  #    1e. The counts on each side present in split.
+  #    1e. The counts on each side present in split. A row with species NA
+  #        is a video without detection (see make_split()): a unit of its
+  #        side, not a detection.
   #        Result: one row per side present, columns side, n_detections,
   #        n_units.
   counts <- by_unit |>
     dplyr::group_by(side) |>
     dplyr::summarise(
-      n_detections = dplyr::n(),
+      n_detections = sum(!is.na(species)),
       n_units = dplyr::n_distinct(unit)
     ) |>
     dplyr::ungroup()

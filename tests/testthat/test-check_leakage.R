@@ -86,3 +86,43 @@ test_that("check_leakage: species gives the composition of each side", {
   )
   expect_equal(leak$species, expected)
 })
+
+# ---- Videos without detection -------------------------------------------------
+# A video without detection is one row with species, track_id and cluster_id
+# NA, added by the script from the metadata table (see make_split()).
+#   video  station  track_id  cluster_id  species  side
+#   V1     S1       0         V1_C01      cod      train
+#   V2     S2       0         V2_C01      cod      test
+#   V3     S3       NA        NA          NA       train   <- empty
+#   V4     S4       NA        NA          NA       test    <- empty
+# The two empty videos have no track and no cluster: their NA must not count
+# as one unit on two sides (a false leakage). The empty stations are units
+# of their side: 4 stations. They hold no detection: no species NA in the
+# composition, and the shares are those of the fish only.
+test_that("check_leakage: videos without detection are not leakage", {
+  # fmt: skip
+  det <- tibble::tribble(
+    ~video, ~station, ~track_id, ~cluster_id, ~species, ~side,
+    "V1",   "S1",     0,         "V1_C01",    "cod",    "train",
+    "V2",   "S2",     0,         "V2_C01",    "cod",    "test",
+    "V3",   "S3",     NA,        NA,          NA,       "train",
+    "V4",   "S4",     NA,        NA,          NA,       "test"
+  )
+  leak <- check_leakage(det, units = c("station", "cluster_id", "track"))
+
+  expect_equal(
+    leak$shared,
+    tibble::tibble(
+      unit = c("station", "cluster_id", "track"),
+      n_units = c(4L, 2L, 2L),
+      n_shared = c(0L, 0L, 0L)
+    )
+  )
+  # fmt: skip
+  expected <- tibble::tribble(
+    ~side,   ~species, ~n, ~pct,
+    "test",  "cod",    1,  100,
+    "train", "cod",    1,  100
+  )
+  expect_equal(leak$species, expected)
+})

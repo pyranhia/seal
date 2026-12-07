@@ -10,8 +10,10 @@
 # det: the output of make_split(). unit: the name of one column of det.
 #' @noRd
 count_shared <- function(det, unit) {
-  # 1. Number of sides of each unit.
-  sides <- det |>
+  # 1. Number of sides of each unit. A video without detection has no track
+  #    and no cluster (NA): left out, or all the NA of the split would make
+  #    one unit, on several sides.
+  sides <- det[!is.na(det[[unit]]), ] |>
     dplyr::group_by(dplyr::across(dplyr::all_of(unit))) |>
     dplyr::summarise(n_sides = dplyr::n_distinct(side)) |>
     dplyr::ungroup()
@@ -33,8 +35,10 @@ count_shared <- function(det, unit) {
 #' the number and share of the detections of each species.
 #'
 #' @param det The detections with their column `side`, from [make_split()].
-#'   Columns used: `side`, `video`, `track_id` and the columns named in
-#'   `units`.
+#'   Columns used: `side`, `video`, `track_id`, `species` and the columns
+#'   named in `units`. A video without detection (row with `species` set to
+#'   `NA`, see [make_split()]) counts as a unit of its station, never as a
+#'   track or a cluster, nor in the composition of its side.
 #' @param units The levels to check: names of columns of `det`, plus
 #'   `"track"` (`video` and `track_id` together), added by the function.
 #'
@@ -48,6 +52,7 @@ count_shared <- function(det, unit) {
 #' @export
 check_leakage <- function(det, units) {
   # 1. The track key: the same track_id in two videos is two tracks.
+  #    str_c() gives NA when track_id is NA (a video without detection).
   d <- det |>
     dplyr::mutate(track = stringr::str_c(video, " ", track_id))
 
@@ -58,7 +63,10 @@ check_leakage <- function(det, units) {
 
   # 3. Number of detections of each species on each side. complete() adds
   #    the missing pairs with n = 0: a species absent from a side shows.
+  #    The rows with species NA are videos without detection, not
+  #    detections: left out.
   counts <- det |>
+    dplyr::filter(!is.na(species)) |>
     dplyr::count(side, species) |>
     tidyr::complete(side, species, fill = list(n = 0L))
 

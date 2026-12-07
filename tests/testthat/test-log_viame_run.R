@@ -240,7 +240,9 @@ test_that("log_viame_run() skips parameters that are NULL", {
 test_that("log_viame_run() records the number of detections and units per side", {
   skip_if_no_mlflow()
 
-  # Train: 3 detections in 2 stations. Test: 2 detections in 1 station.
+  # Train: 3 detections in 2 stations. Test: 2 detections in 1 station, plus
+  # S04, a station without detection (one row with species NA, added from
+  # the metadata table, see make_split()): a unit of test, not a detection.
   # Detections and units differ on each side, so that counting rows instead
   # of distinct stations (or the reverse) fails. No validation: its counts
   # must be 0, not missing.
@@ -250,7 +252,8 @@ test_that("log_viame_run() records the number of detections and units per side",
     "B01_S01_V01" , "S01"    , "bar"    , "train" ,
     "B01_S02_V01" , "S02"    , "merlu"  , "train" ,
     "B01_S03_V01" , "S03"    , "merlu"  , "test"  ,
-    "B01_S03_V01" , "S03"    , "bar"    , "test"
+    "B01_S03_V01" , "S03"    , "bar"    , "test"  ,
+    "B01_S04_V01" , "S04"    , NA       , "test"
   )
   run_id <- fake_run(split = split)
   withr::defer(mlflow::mlflow_delete_run(run_id))
@@ -261,7 +264,7 @@ test_that("log_viame_run() records the number of detections and units per side",
   expect_identical(params$value[params$key == "n_detections_train"], "3")
   expect_identical(params$value[params$key == "n_units_train"], "2")
   expect_identical(params$value[params$key == "n_detections_test"], "2")
-  expect_identical(params$value[params$key == "n_units_test"], "1")
+  expect_identical(params$value[params$key == "n_units_test"], "2")
   expect_identical(params$value[params$key == "n_detections_validation"], "0")
   expect_identical(params$value[params$key == "n_units_validation"], "0")
 })

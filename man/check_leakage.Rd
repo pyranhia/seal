@@ -8,8 +8,10 @@ check_leakage(det, units)
 }
 \arguments{
 \item{det}{The detections with their column \code{side}, from \code{\link[=make_split]{make_split()}}.
-Columns used: \code{side}, \code{video}, \code{track_id} and the columns named in
-\code{units}.}
+Columns used: \code{side}, \code{video}, \code{track_id}, \code{species} and the columns
+named in \code{units}. A video without detection (row with \code{species} set to
+\code{NA}, see \code{\link[=make_split]{make_split()}}) counts as a unit of its station, never as a
+track or a cluster, nor in the composition of its side.}
 
 \item{units}{The levels to check: names of columns of \code{det}, plus
 \code{"track"} (\code{video} and \code{track_id} together), added by the function.}

@@ -39,7 +39,9 @@ exist).}
 
 \item{split}{The split, as returned by \code{\link[=make_split]{make_split()}} (with a \code{side}
 column), as given to VIAME: after the truncation of the train, if any.
-The number of detections (rows) and of units on each side are recorded
+The number of detections (rows with a species: a row with \code{species}
+set to \code{NA} is a video without detection) and of units on each side
+are recorded
 as the parameters \verb{n_detections_<side>} and \verb{n_units_<side>}, 0 for a
 side with no detection.}
 
