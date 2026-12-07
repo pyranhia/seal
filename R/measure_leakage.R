@@ -67,6 +67,22 @@ measure_leakage <- function(
   prop_test = 0.2,
   seed = 1
 ) {
+  # 0. Stop if a unit is not a column of det. "detection" and "track" are
+  #    added at step 1, so they are not missing. Without this check, the
+  #    error comes from sample.int() and does not name the column.
+  #    Result: character(0) in the usual case, else for example "cluster_id"
+  #    (measure_leakage(det) before build_clusters()).
+  missing_units <- setdiff(units, c("detection", "track", names(det)))
+  if (length(missing_units) > 0) {
+    stop(
+      "units names columns that det does not have: ",
+      paste(missing_units, collapse = ", "),
+      ". cluster_id is added by build_clusters(), the other units by ",
+      "join_metadata().",
+      call. = FALSE
+    )
+  }
+
   # 1. The columns the measures need: one unit per detection, the track key
   #    (the same track_id in two videos is two tracks) and the image key.
   d <- det |>

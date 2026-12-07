@@ -62,3 +62,29 @@ test_that("measure_leakage: a unit gives the same row alone or after others", {
     filter(unit == "track")
   expect_equal(after, alone)
 })
+
+# ---- A unit that is not a column of det -----------------------------------------
+# units names columns of det, plus "detection" and "track", added by the
+# function. Without the check, a missing column stops in sample.int() with
+# "In index: 2 ... invalid first argument", which does not say what is
+# missing. The usual case: measure_leakage(det) with the default units,
+# before build_clusters() has added cluster_id.
+test_that("measure_leakage: stops and names the units that are not columns of det", {
+  # Detections without cluster_id and without station.
+  det <- tibble::tibble(
+    video = "V1",
+    track_id = c(0, 1),
+    frame_id = c(0, 1)
+  )
+
+  # Both missing columns are named, in the order of units.
+  expect_error(
+    measure_leakage(det, units = c("track", "cluster_id", "station")),
+    "cluster_id, station",
+    fixed = TRUE
+  )
+
+  # "detection" and "track" are not columns of det, but the function adds
+  # them: no error.
+  expect_no_error(measure_leakage(det, units = c("detection", "track")))
+})
