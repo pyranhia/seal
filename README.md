@@ -44,7 +44,7 @@ En amont, pour les fichiers bruts : `inventory_files()`, `check_metadata()`.
 | `check_leakage()` | Vérifie qu'aucune unité n'est dans deux jeux, et donne la composition par espèce de chaque jeu | Non |
 | `write_viame_lists()` | Écrit les listes d'images et de vérités pour `viame train` (`--validation-list`, `--test-list`) | **Oui** : options de `viame train`, version récente |
 | `dataset_fingerprint()` | Calcule une empreinte MD5 pour tous les fichiers d'un dossier. Dans les listes de `write_viame_lists()`, seuls le dossier et le nom de chaque chemin comptent : même empreinte sur toutes les machines | Non |
-| `log_viame_run()` | Enregistre a posteriori un entraînement dans MLflow | **Oui**, mais ne casse jamais (voir plus bas) |
+| `log_viame_run()` | Enregistre a posteriori un entraînement dans MLflow. Si un run terminé du même nom existe déjà dans l'expérience, n'en crée pas un second et renvoie son identifiant | **Oui**, mais ne casse jamais (voir plus bas) |
 
 ### Plomberie interne
 
