@@ -16,7 +16,8 @@ write_viame_lists(
 \arguments{
 \item{det}{Detections with a \code{side} column (the result of \code{\link[=make_split]{make_split()}},
 after truncation of the train if any). Needs \code{file} and \code{image_id}, as
-given by \code{\link[=read_viame_csv]{read_viame_csv()}}.}
+given by \code{\link[=read_viame_csv]{read_viame_csv()}}. A row with \code{image_id} set to \code{NA} stands
+for a folder without detection: it needs \code{file} and \code{side} only.}
 
 \item{csv_paths}{Paths of the original VIAME CSV files, the ones read by
 \code{\link[=read_viame_csv]{read_viame_csv()}}. Matched to \code{det} by file name.}
@@ -52,6 +53,12 @@ then the lines of this image only, with the 3rd column (frame number) set
 to 0. VIAME's final evaluation matches truth by position in the list line,
 and an image alone is frame 0. An empty image gets the comment lines only.
 These folders are emptied at each call.
+
+Empty images (image files of a folder absent from its CSV) take the side
+of their folder. A folder cut between sides (split by cluster) puts its
+empty images in train, with a message. A folder without any detection
+gets its side from its row in \code{det} with \code{image_id} set to \code{NA} (see
+\code{\link[=make_split]{make_split()}}).
 
 Each image path is the folder of its CSV followed by its \code{image_id}: the
 images are expected next to their CSV. Folders come in the order of

@@ -204,10 +204,11 @@ test_that("an image removed by the truncation does not come back", {
   )
 })
 
-test_that("empty images of a folder on several sides are left out", {
+test_that("empty images of a folder on several sides go to train", {
   # A split by cluster can cut a folder: here a1.jpg in train and a2.jpg in
-  # test. The empty a3.jpg has no cluster, hence no side: it is left out,
-  # with a message. B is whole in train: its empty b2.jpg is kept.
+  # test. The empty a3.jpg has no cluster: it goes to train, with a message
+  # (an empty image in test would have a near copy in train, its neighbour
+  # in the same video). B is whole in train: its empty b2.jpg is kept.
   root <- withr::local_tempdir()
   csv_a <- make_folder(
     root,
@@ -231,27 +232,79 @@ test_that("empty images of a folder on several sides are left out", {
   det <- read_viame_csv(csv_paths)$detections |>
     mutate(side = if_else(image_id == "a2.jpg", "test", "train"))
 
-  # The message names the CSV of the cut folder and the number of images
-  # left out.
+  # The message names the CSV of the cut folder and the number of empty
+  # images put in train.
   out <- withr::local_tempdir()
   expect_message(
     write_viame_lists(det, csv_paths, labels, out),
-    "A.csv (1)",
+    "Empty image(s) put in train, their folder is on several sides: A.csv (1)",
     fixed = TRUE
   )
 
   folder_a <- normalizePath(file.path(root, "A"), winslash = "/")
   folder_b <- normalizePath(file.path(root, "B"), winslash = "/")
 
-  # Train: a1.jpg, then B with its empty b2.jpg. No a3.jpg.
+  # Train: a1.jpg and the empty a3.jpg, then B with its empty b2.jpg.
   expect_identical(
     readr::read_lines(file.path(out, "train_list.txt")),
-    c(file.path(folder_a, "a1.jpg"), file.path(folder_b, c("b1.jpg", "b2.jpg")))
+    c(
+      file.path(folder_a, c("a1.jpg", "a3.jpg")),
+      file.path(folder_b, c("b1.jpg", "b2.jpg"))
+    )
   )
-  # Test: a2.jpg only. No a3.jpg either.
+  # Test: a2.jpg only.
   expect_identical(
     readr::read_lines(file.path(out, "test_list.txt")),
     file.path(folder_a, "a2.jpg")
+  )
+})
+
+test_that("a folder without any detection takes the side of its row in det", {
+  # C has no fish: its CSV holds the comment line only, and read_viame_csv()
+  # gives no detection for it. The script adds it to det from the metadata
+  # table: one row with its CSV (file) and its side, image_id NA (see
+  # make_split()). That row is not an image: it only gives C its side.
+  root <- withr::local_tempdir()
+  csv_a <- make_folder(
+    root,
+    "A",
+    "a1.jpg",
+    "0,a1.jpg,0,10,10,50,50,1,-1,merlu,1"
+  )
+  csv_c <- make_folder(
+    root,
+    "C",
+    c("c1.jpg", "c2.jpg"),
+    "# 1: Detection or Track-id,2: Video or Image Identifier"
+  )
+  csv_paths <- c(csv_a, csv_c)
+  labels <- write_tmp("merlu", ext = "txt")
+
+  # A in train; C in test, from its row with image_id NA.
+  det <- read_viame_csv(csv_paths)$detections |>
+    mutate(side = "train") |>
+    bind_rows(tibble::tibble(file = "C.csv", side = "test"))
+
+  out <- withr::local_tempdir()
+  write_viame_lists(det, csv_paths, labels, out)
+
+  folder_a <- normalizePath(file.path(root, "A"), winslash = "/")
+  folder_c <- normalizePath(file.path(root, "C"), winslash = "/")
+
+  # Train: a1.jpg only (the NA row is not listed as an image).
+  expect_identical(
+    readr::read_lines(file.path(out, "train_list.txt")),
+    file.path(folder_a, "a1.jpg")
+  )
+  # Test: the two empty images of C, each with a CSV of comment lines only.
+  expect_identical(
+    readr::read_lines(file.path(out, "test_list.txt")),
+    file.path(folder_c, c("c1.jpg", "c2.jpg"))
+  )
+  truth_c <- file.path(normalizePath(out, winslash = "/"), "truth_test", "C")
+  expect_identical(
+    readr::read_lines(file.path(truth_c, "c1.csv")),
+    "# 1: Detection or Track-id,2: Video or Image Identifier"
   )
 })
 

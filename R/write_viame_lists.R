@@ -20,6 +20,12 @@
 #' and an image alone is frame 0. An empty image gets the comment lines only.
 #' These folders are emptied at each call.
 #'
+#' Empty images (image files of a folder absent from its CSV) take the side
+#' of their folder. A folder cut between sides (split by cluster) puts its
+#' empty images in train, with a message. A folder without any detection
+#' gets its side from its row in `det` with `image_id` set to `NA` (see
+#' [make_split()]).
+#'
 #' Each image path is the folder of its CSV followed by its `image_id`: the
 #' images are expected next to their CSV. Folders come in the order of
 #' `csv_paths`, images sorted by name in each folder.
@@ -36,7 +42,8 @@
 #'
 #' @param det Detections with a `side` column (the result of [make_split()],
 #'   after truncation of the train if any). Needs `file` and `image_id`, as
-#'   given by [read_viame_csv()].
+#'   given by [read_viame_csv()]. A row with `image_id` set to `NA` stands
+#'   for a folder without detection: it needs `file` and `side` only.
 #' @param csv_paths Paths of the original VIAME CSV files, the ones read by
 #'   [read_viame_csv()]. Matched to `det` by file name.
 #' @param labels Path of the `labels.txt` file.
@@ -93,8 +100,15 @@ write_viame_lists <- function(
     )
   }
 
-  # 2. One row per image of det, with its side and its CSV.
+  # 2. One row per image of det, with its side and its CSV. A row with
+  #    image_id NA is a video without detection, added by the script from
+  #    the metadata table: not an image, it only gives its folder a side
+  #    (step 3).
+  empty_folders <- det |>
+    dplyr::filter(is.na(image_id)) |>
+    dplyr::distinct(file, side)
   with_fish <- det |>
+    dplyr::filter(!is.na(image_id)) |>
     dplyr::distinct(file, image_id, side) |>
     dplyr::left_join(csvs, by = "file")
 
@@ -142,10 +156,14 @@ write_viame_lists <- function(
     dplyr::filter(tolower(tools::file_ext(image_id)) %in% image_exts)
   not_in_csv <- dplyr::anti_join(on_disk, in_csv, by = c("file", "image_id"))
 
-  # The sides of each folder, read in det. A folder on several sides (a split
-  # by cluster) gives no side to its empty images: they are left out, with a
-  # message that names the CSV and counts them.
+  # The sides of each folder, read in det (folders without detection
+  # included). A folder on several sides (a split by cluster) puts its empty
+  # images in train: in test, an empty image would have a near copy in
+  # train, its neighbour in the same video. A message names the CSV and
+  # counts them.
   folder_sides <- with_fish |>
+    dplyr::distinct(file, side) |>
+    dplyr::bind_rows(empty_folders) |>
     dplyr::distinct(file, side) |>
     dplyr::group_by(file) |>
     dplyr::mutate(n_sides = dplyr::n()) |>
@@ -153,23 +171,24 @@ write_viame_lists <- function(
   cut_files <- folder_sides |>
     dplyr::filter(n_sides > 1) |>
     dplyr::pull(file)
-  left_out <- not_in_csv |>
+  to_train <- not_in_csv |>
     dplyr::filter(file %in% cut_files) |>
     dplyr::count(file)
-  if (nrow(left_out) > 0) {
+  if (nrow(to_train) > 0) {
     message(
-      "Empty image(s) left out, their folder is on several sides: ",
+      "Empty image(s) put in train, their folder is on several sides: ",
       stringr::str_flatten(
-        stringr::str_c(left_out$file, " (", left_out$n, ")"),
+        stringr::str_c(to_train$file, " (", to_train$n, ")"),
         ", "
       )
     )
   }
 
-  # The other empty images take the side of their folder.
+  # The other empty images take the side of their folder: one side per
+  # folder, train for a cut folder.
   one_side <- folder_sides |>
-    dplyr::filter(n_sides == 1) |>
-    dplyr::select(file, side)
+    dplyr::mutate(side = dplyr::if_else(n_sides > 1, "train", side)) |>
+    dplyr::distinct(file, side)
   empty <- dplyr::inner_join(not_in_csv, one_side, by = "file")
 
   # 4. All images with their absolute path. Folders in the order of
