@@ -39,8 +39,11 @@ count_shared <- function(det, unit) {
 #'   named in `units`. A video without detection (row with `species` set to
 #'   `NA`, see [make_split()]) counts as a unit of its station, never as a
 #'   track or a cluster, nor in the composition of its side.
-#' @param units The levels to check: names of columns of `det`, plus
-#'   `"track"` (`video` and `track_id` together), added by the function.
+#' @param units The levels to check, as a character vector. Each is a column
+#'   name of `det` (for example `"cluster_id"` or `"station"`), or `"track"`,
+#'   built by the function from `video` and `track_id` (the same `track_id`
+#'   in two videos is two tracks). The function stops if a level is not a
+#'   column of `det`, naming it.
 #'
 #' @return A list with `shared`: a tibble with one row per level and the
 #'   columns `unit`, `n_units` (number of units) and `n_shared` (number of
@@ -51,6 +54,21 @@ count_shared <- function(det, unit) {
 #'   species.
 #' @export
 check_leakage <- function(det, units) {
+  # 0. Stop if a unit is not a column of det. "track" is added at step 1, so
+  #    it is not missing. Without this check, the error comes from inside
+  #    count_shared() and does not name the column.
+  #    Result: character(0) in the usual case, else for example "station".
+  missing_units <- setdiff(units, c("track", names(det)))
+  if (length(missing_units) > 0) {
+    stop(
+      "units names columns that det does not have: ",
+      paste(missing_units, collapse = ", "),
+      ". cluster_id is added by build_clusters(), the other units by ",
+      "join_metadata().",
+      call. = FALSE
+    )
+  }
+
   # 1. The track key: the same track_id in two videos is two tracks.
   #    str_c() gives NA when track_id is NA (a video without detection).
   d <- det |>

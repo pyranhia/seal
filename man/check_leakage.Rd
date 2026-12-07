@@ -13,8 +13,11 @@ named in \code{units}. A video without detection (row with \code{species} set to
 \code{NA}, see \code{\link[=make_split]{make_split()}}) counts as a unit of its station, never as a
 track or a cluster, nor in the composition of its side.}
 
-\item{units}{The levels to check: names of columns of \code{det}, plus
-\code{"track"} (\code{video} and \code{track_id} together), added by the function.}
+\item{units}{The levels to check, as a character vector. Each is a column
+name of \code{det} (for example \code{"cluster_id"} or \code{"station"}), or \code{"track"},
+built by the function from \code{video} and \code{track_id} (the same \code{track_id}
+in two videos is two tracks). The function stops if a level is not a
+column of \code{det}, naming it.}
 }
 \value{
 A list with \code{shared}: a tibble with one row per level and the

@@ -126,3 +126,28 @@ test_that("check_leakage: videos without detection are not leakage", {
   )
   expect_equal(leak$species, expected)
 })
+
+# ---- A unit that is not a column of det -----------------------------------------
+# units names columns of det, plus "track", added by the function. Without the
+# check, a missing column stops inside the function ("Can't subset rows with
+# !is.na(det[[unit]])"), which does not say what is missing. Same check as in
+# measure_leakage().
+test_that("check_leakage: stops and names the units that are not columns of det", {
+  # A split without cluster_id and without station.
+  # fmt: skip
+  det <- tibble::tribble(
+    ~video, ~track_id, ~species, ~side,
+    "V1",   0,         "cod",    "train",
+    "V2",   0,         "cod",    "test"
+  )
+
+  # Both missing columns are named, in the order of units.
+  expect_error(
+    check_leakage(det, units = c("track", "cluster_id", "station")),
+    "cluster_id, station",
+    fixed = TRUE
+  )
+
+  # "track" is not a column of det, but the function adds it: no error.
+  expect_no_error(check_leakage(det, units = "track"))
+})
