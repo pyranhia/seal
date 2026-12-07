@@ -524,6 +524,29 @@ test_that("log_viame_run() does not record a second run with the same name", {
   expect_identical(nrow(runs), 1L)
 })
 
+test_that("log_viame_run() records a new run when the run of the same name failed", {
+  skip_if_no_mlflow()
+
+  # A failed run with the name of fake_run(), as when the server stopped in
+  # the middle of a recording. Written with the mlflow client directly: an
+  # empty run, closed with the status "FAILED".
+  mlflow::mlflow_set_experiment(experiment_name = "seal-tests")
+  failed <- mlflow::mlflow_start_run()
+  mlflow::mlflow_set_tag("mlflow.runName", "yolo_station_seed1")
+  mlflow::mlflow_end_run(status = "FAILED")
+  withr::defer(mlflow::mlflow_delete_run(failed$run_uuid))
+
+  # The same training recorded again. The failed run did not record
+  # everything: it must not count as a duplicate. No message: the run is
+  # recorded as usual.
+  expect_no_message(new_id <- fake_run())
+  withr::defer(mlflow::mlflow_delete_run(new_id))
+
+  # A new run, finished, and not the failed one.
+  expect_false(identical(new_id, failed$run_uuid))
+  expect_identical(mlflow::mlflow_get_run(new_id)$status, "FINISHED")
+})
+
 test_that("log_viame_run() stops when a unit of split_unit is on several sides", {
   # No server needed, as for the check of params: the check comes before
   # any call to MLflow. Without it, the error would be "Cannot reach the
