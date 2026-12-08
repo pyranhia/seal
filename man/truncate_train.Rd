@@ -24,12 +24,14 @@ than \code{cap} images. Works by image, never by detection nor by track: an
 image keeps all its detections or loses them all.
 }
 \details{
-A species with more than \code{cap} images in train keeps one image in \code{k},
-\code{k = ceiling(n_images / cap)}, in each video, in the order of the frames,
-the first one included. Only the images with a single species can be
-removed: an image with a species under the cap, or with two species, is
-always kept, and does not count in the one in \code{k}. The cap is a target,
-not a guarantee: count the images after the call.
+A species with more than \code{cap} images in train has a step
+\code{k = ceiling(n_images / cap)}. An image can be removed only if all its
+species are above the cap: an image with a species under the cap is always
+kept, and does not count in the one in \code{k}. An image with several species
+takes the largest step of its species. One image in \code{k} is kept in each
+video, in the order of the frames, the first one included, counted apart
+for each combination of species (A alone, B alone, A and B together). The
+cap is a target, not a guarantee: count the images after the call.
 
 Validation and test are not touched, nor the rows with \code{species} \code{NA}
 (videos without detection). The images without annotation are not in

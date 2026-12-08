@@ -11,7 +11,7 @@
 #' @importFrom utils globalVariables
 globalVariables(c(
   "attr_start", "attributes", "bb_bottom", "bb_left", "bb_right", "bb_top", "cluster_id", "cluster_rank",
-  "confidence", "csv", "date",
+  "combination", "confidence", "csv", "date",
   "field", "fields_text", "folder", "frame_id", "group", "id_form", "image_id", "imposed", "is_blank",
   "is_comment", "items", "k", "label", "length_cm", "list_path", "list_truth", "level", "line", "md5", "metadata", "n", "name",
   "n_detections", "n_fields", "n_images", "n_pairs", "n_sides", "n_test", "n_units", "n_val",

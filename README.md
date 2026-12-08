@@ -60,7 +60,7 @@ En amont, pour les fichiers bruts : `inventory_files()`, `check_metadata()`, `f
 | `measure_leakage()` | Mesure la fuite d'un split aléatoire selon l'unité : images, tracks et vidéos partagées | Non |
 | `make_split()` | Split train, validation, test par `split_unit` (six méthodes), stratifié par espèce dominante, avec listes imposées | Non |
 | `check_leakage()` | Vérifie qu'aucune unité n'est dans deux jeux, et donne la composition par espèce de chaque jeu | Non |
-| `truncate_train()` | Plafonne le nombre d'images du train des espèces trop courantes : par image, une image sur k gardée dans chaque vidéo, images à plusieurs espèces toujours gardées | Non |
+| `truncate_train()` | Plafonne le nombre d'images du train des espèces trop courantes : par image, une image retirable si toutes ses espèces dépassent le plafond, une image sur k gardée dans chaque vidéo et pour chaque combinaison d'espèces | Non |
 | `write_viame_lists()` | Écrit les listes d'images et de vérités pour `viame train` (`--validation-list`, `--test-list`) | **Oui** : options de `viame train`, version récente |
 | `dataset_fingerprint()` | Calcule une empreinte MD5 pour tous les fichiers d'un dossier. Dans les listes de `write_viame_lists()`, seuls le dossier et le nom de chaque chemin comptent : même empreinte sur toutes les machines | Non |
 | `log_viame_run()` | Enregistre a posteriori un entraînement dans MLflow. Lit les métriques de `metrics.json` au lieu de les faire recopier. Si un run terminé du même nom existe déjà dans l'expérience, n'en crée pas un second, renvoie son identifiant et dit comment le réenregistrer | **Oui**, mais ne casse jamais (voir plus bas) |
