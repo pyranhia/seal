@@ -26,7 +26,7 @@ devtools::install_github("pyranhia/seal")
 
 ## Carte du package
 
-![Carte du package : les étapes du fil rouge, leurs fonctions, et ce dont chaque fonction dépend (VIAME, MLflow, R pur ou dplyr du script).](man/figures/carte_seal.png)
+![Carte du package : les étapes du fil rouge, leurs fonctions, et ce dont chaque fonction dépend (VIAME, MLflow ou R pur).](man/figures/carte_seal.png)
 
 ### Le fil rouge
 
