@@ -12,7 +12,7 @@ make_split(
   test_units = NULL,
   val_units = NULL,
   cutoff = NULL,
-  seed = 1
+  seed
 )
 }
 \arguments{
@@ -60,12 +60,15 @@ for column \code{date}: convert it with \code{\link[=as.Date]{as.Date()}}, with 
 written another way. Stops when a date is missing
 (\code{NA}), and names its units. Nothing is drawn, so \code{prop_test},
 \code{prop_val} and \code{seed} stop the function when they are written in the
-call, even with their default value. \code{test_units}, \code{val_units} and a
-nested \code{split_unit} cannot be used with it either.}
+call, even \code{prop_test} and \code{prop_val} with their default value.
+\code{test_units}, \code{val_units} and a nested \code{split_unit} cannot be used with
+it either.}
 
 \item{seed}{Seed of the random draw: the same call on the same data gives
-the same split. It only applies inside the function: the random state of
-the session is restored on exit. Refused with \code{cutoff}.}
+the same split. No default, like \code{split_unit}: the seed of the draw is
+written in the script, and forgetting it stops the function. It only
+applies inside the function: the random state of the session is
+restored on exit. Refused with \code{cutoff}.}
 }
 \value{
 \code{det} unchanged (same rows, same order), with a column \code{side}:

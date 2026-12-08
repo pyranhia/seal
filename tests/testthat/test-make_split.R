@@ -27,7 +27,7 @@ test_that("make_split: each unit goes whole to one side", {
     "V2",   "V2_C01",    "S2",      "cod",
     "V2",   "V2_C01",    "S2",      "cod"
   )
-  s <- make_split(det, split_unit = "station", prop_test = 0.5)
+  s <- make_split(det, split_unit = "station", prop_test = 0.5, seed = 1)
 
   # det unchanged, plus side
   expect_equal(dplyr::select(s, -side), det)
@@ -51,7 +51,13 @@ test_that("make_split: round(prop * n) units in test and validation", {
     station = paste0("S", 1:10),
     species = "cod"
   )
-  s <- make_split(det, split_unit = "station", prop_test = 0.2, prop_val = 0.3)
+  s <- make_split(
+    det,
+    split_unit = "station",
+    prop_test = 0.2,
+    prop_val = 0.3,
+    seed = 1
+  )
 
   # count() sorts the sides alphabetically: test, train, validation
   expect_equal(
@@ -89,17 +95,29 @@ test_that("make_split: stops when a side is empty", {
   )
 
   expect_error(
-    make_split(det2, split_unit = "station", prop_test = 0.2),
+    make_split(det2, split_unit = "station", prop_test = 0.2, seed = 1),
     "Empty side(s): test",
     fixed = TRUE
   )
   expect_error(
-    make_split(det3, split_unit = "station", prop_test = 0.6, prop_val = 0.6),
+    make_split(
+      det3,
+      split_unit = "station",
+      prop_test = 0.6,
+      prop_val = 0.6,
+      seed = 1
+    ),
     "Empty side(s): train",
     fixed = TRUE
   )
   expect_error(
-    make_split(det2, split_unit = "station", prop_test = 0.5, prop_val = 0.2),
+    make_split(
+      det2,
+      split_unit = "station",
+      prop_test = 0.5,
+      prop_val = 0.2,
+      seed = 1
+    ),
     "Empty side(s): validation",
     fixed = TRUE
   )
@@ -181,7 +199,7 @@ test_that("make_split: empty stations are drawn in their own stratum", {
     "V5",   NA,          "S5",      NA,
     "V6",   NA,          "S6",      NA
   )
-  s <- make_split(det, split_unit = "station", prop_test = 0.5)
+  s <- make_split(det, split_unit = "station", prop_test = 0.5, seed = 1)
 
   # det unchanged, plus side: the empty rows keep their side
   expect_equal(dplyr::select(s, -side), det)
@@ -216,7 +234,7 @@ test_that("make_split: empty videos go to train in a split by cluster", {
     "V1",   "V1_C02",    "cod",
     "V2",   NA,          NA
   )
-  s <- make_split(det, split_unit = "cluster_id", prop_test = 0.5)
+  s <- make_split(det, split_unit = "cluster_id", prop_test = 0.5, seed = 1)
 
   expect_equal(dplyr::select(s, -side), det)
   expect_equal(s$side[3], "train")
@@ -239,7 +257,7 @@ test_that("make_split: one queue per stratum", {
     station = paste0("S", 1:6),
     species = rep(c("cod", "hake"), each = 3)
   )
-  s <- make_split(det, split_unit = "station", prop_test = 0.5)
+  s <- make_split(det, split_unit = "station", prop_test = 0.5, seed = 1)
 
   # fmt: skip
   expected <- tibble::tribble(
@@ -283,6 +301,34 @@ test_that("make_split: same seed, same split; random state restored", {
   expect_equal(after_split, alone)
 })
 
+# ---- Seed: no default for a random draw --------------------------------------
+# seed has no default value, like split_unit: the seed of the draw is written
+# in the script. Before, seed = 1 by default: a split drawn without seed was
+# compared by mistake with a split drawn with seed = 13 (rehearsal of the
+# 07/12/2026). Without a default, forgetting seed stops with an error that
+# names the argument, instead of drawing silently with seed 1.
+# Neighbour case: with a time cutoff nothing is drawn, so seed is not needed
+# (it is even refused, see the cutoff tests below).
+test_that("make_split: stops when seed is missing for a random draw", {
+  # fmt: skip
+  det <- tibble::tribble(
+    ~video, ~cluster_id, ~station, ~species, ~date,
+    "V1",   "V1_C01",    "S1",      "cod",    as.Date("2020-06-01"),
+    "V2",   "V2_C01",    "S2",      "cod",    as.Date("2020-08-01")
+  )
+
+  # random draw without seed: stop
+  expect_error(
+    make_split(det, split_unit = "station", prop_test = 0.5),
+    "seed has no default",
+    fixed = TRUE
+  )
+  # time cutoff without seed: no error
+  expect_no_error(
+    make_split(det, split_unit = "station", cutoff = as.Date("2020-07-01"))
+  )
+})
+
 # ---- Imposed units: they count in the share, the draw completes ----------------
 # Five stations of cod (S1 to S5) and two of hake (S6, S7), one detection each.
 #
@@ -311,7 +357,8 @@ test_that("make_split: imposed units count in the share, the draw completes", {
     prop_test = 0.2,
     prop_val = 0.2,
     test_units = c("S2", "S7"),
-    val_units = "S4"
+    val_units = "S4",
+    seed = 1
   )
   expect_equal(
     s$side,
@@ -323,7 +370,8 @@ test_that("make_split: imposed units count in the share, the draw completes", {
     det,
     split_unit = "station",
     prop_test = 0.4,
-    test_units = "S2"
+    test_units = "S2",
+    seed = 1
   )
   test_cod <- dplyr::filter(s, side == "test", species == "cod")
   expect_true("S2" %in% test_cod$station)
@@ -345,12 +393,23 @@ test_that("make_split: stops on unknown imposed units or units in both lists", {
   )
 
   expect_error(
-    make_split(det, split_unit = "station", test_units = c("S1", "S22")),
+    make_split(
+      det,
+      split_unit = "station",
+      test_units = c("S1", "S22"),
+      seed = 1
+    ),
     "Unknown unit(s) in test_units: S22",
     fixed = TRUE
   )
   expect_error(
-    make_split(det, split_unit = "station", prop_val = 0.25, val_units = "S9"),
+    make_split(
+      det,
+      split_unit = "station",
+      prop_val = 0.25,
+      val_units = "S9",
+      seed = 1
+    ),
     "Unknown unit(s) in val_units: S9",
     fixed = TRUE
   )
@@ -360,7 +419,8 @@ test_that("make_split: stops on unknown imposed units or units in both lists", {
       split_unit = "station",
       prop_val = 0.25,
       test_units = "S1",
-      val_units = c("S1", "S2")
+      val_units = c("S1", "S2"),
+      seed = 1
     ),
     "Unit(s) in both test_units and val_units: S1",
     fixed = TRUE
@@ -395,13 +455,13 @@ test_that("make_split: stops when a unit value cuts a cluster", {
 
   # V2_C01 is in S1 and S2: stop, and name it
   expect_error(
-    make_split(det, split_unit = "station", prop_test = 0.5),
+    make_split(det, split_unit = "station", prop_test = 0.5, seed = 1),
     "Cluster(s) cut between several units: V2_C01",
     fixed = TRUE
   )
   # Without the third row, each cluster is whole: no error
   expect_no_error(
-    make_split(det[-3, ], split_unit = "station", prop_test = 0.5)
+    make_split(det[-3, ], split_unit = "station", prop_test = 0.5, seed = 1)
   )
 })
 
@@ -428,7 +488,7 @@ test_that("make_split: stops when the unit column has a missing value", {
 
   # NA in station: stop
   expect_error(
-    make_split(det, "station", prop_test = 0.5),
+    make_split(det, "station", prop_test = 0.5, seed = 1),
     "Missing value(s) in station for video(s): V2",
     fixed = TRUE
   )
@@ -437,7 +497,7 @@ test_that("make_split: stops when the unit column has a missing value", {
   det_nested <- det |>
     dplyr::mutate(station = c("S1", "S2", "S3"), vessel = c("B1", NA, "B2"))
   expect_error(
-    make_split(det_nested, c("vessel", "station"), prop_test = 0.5),
+    make_split(det_nested, c("vessel", "station"), prop_test = 0.5, seed = 1),
     "Missing value(s) in vessel for video(s): V2",
     fixed = TRUE
   )
@@ -464,7 +524,7 @@ test_that("make_split: stops when split_unit has more than two columns", {
   )
 
   expect_error(
-    make_split(det, c("vessel", "station", "video"), prop_test = 0.5),
+    make_split(det, c("vessel", "station", "video"), prop_test = 0.5, seed = 1),
     "split_unit takes one or two column names, not 3",
     fixed = TRUE
   )
@@ -517,13 +577,13 @@ test_that("make_split: warns when a stratum sits whole on one side", {
 
   # hake: no place in test, both stations in train
   expect_warning(
-    make_split(det, split_unit = "station", prop_test = 0.2),
+    make_split(det, split_unit = "station", prop_test = 0.2, seed = 1),
     "Stratum on a single side: hake (train)",
     fixed = TRUE
   )
   # prop_test = 0.5: each species on both sides, no warning
   expect_no_warning(
-    make_split(det, split_unit = "station", prop_test = 0.5)
+    make_split(det, split_unit = "station", prop_test = 0.5, seed = 1)
   )
 })
 
@@ -556,7 +616,8 @@ test_that("make_split nested: whole vessels in test, validation among the rest",
     det,
     split_unit = c("vessel", "station"),
     prop_test = 0.34,
-    prop_val = 0.2
+    prop_val = 0.2,
+    seed = 1
   )
 
   # 1. One vessel in test, with all its stations
@@ -602,7 +663,8 @@ test_that("make_split nested: imposed vessels count in the share, the draw compl
     prop_test = 0.25,
     prop_val = 0.2,
     test_units = c("A", "B"),
-    val_units = "S4"
+    val_units = "S4",
+    seed = 1
   )
   expect_equal(s$side, c("test", "test", "test", "validation", "train"))
 
@@ -611,7 +673,8 @@ test_that("make_split nested: imposed vessels count in the share, the draw compl
     det,
     c("vessel", "station"),
     prop_test = 0.5,
-    test_units = "A"
+    test_units = "A",
+    seed = 1
   )
   test_vessels <- unique(s$vessel[s$side == "test"])
   expect_true("A" %in% test_vessels)
@@ -681,7 +744,8 @@ test_that("make_split nested: stops when a validation station is on a test vesse
       prop_test = 0.34,
       prop_val = 0.25,
       test_units = "A",
-      val_units = "S2"
+      val_units = "S2",
+      seed = 1
     ),
     "Station(s) in val_units on a vessel of test_units: S2",
     fixed = TRUE
@@ -694,7 +758,8 @@ test_that("make_split nested: stops when a validation station is on a test vesse
       prop_test = 0.34,
       prop_val = 0.25,
       test_units = "A",
-      val_units = "S3"
+      val_units = "S3",
+      seed = 1
     )
   )
 })
@@ -725,7 +790,8 @@ test_that("make_split nested: stops when no vessel is left to draw for test", {
       c("vessel", "station"),
       prop_test = 0.5,
       prop_val = 0.5,
-      val_units = c("S1", "S3")
+      val_units = c("S1", "S3"),
+      seed = 1
     ),
     "Test needs 1 vessel(s) to draw, only 0 left: the vessels of val_units are set aside.",
     fixed = TRUE
@@ -737,7 +803,8 @@ test_that("make_split nested: stops when no vessel is left to draw for test", {
       c("vessel", "station"),
       prop_test = 0.5,
       prop_val = 0.25,
-      val_units = "S1"
+      val_units = "S1",
+      seed = 1
     )
   )
 })
@@ -770,7 +837,8 @@ test_that("make_split nested: stops when validation asks for more stations than 
       c("vessel", "station"),
       prop_test = 0.34,
       prop_val = 0.6,
-      test_units = "A"
+      test_units = "A",
+      seed = 1
     ),
     "Validation asks for 3 station(s), only 2 left outside the test vessels.",
     fixed = TRUE
@@ -782,7 +850,8 @@ test_that("make_split nested: stops when validation asks for more stations than 
       c("vessel", "station"),
       prop_test = 0.34,
       prop_val = 0.2,
-      test_units = "A"
+      test_units = "A",
+      seed = 1
     )
   )
 })
@@ -812,7 +881,7 @@ test_that("make_split nested: warns when a stratum sits whole on one side", {
 
   # hake only on vessel B, imposed in test
   expect_warning(
-    make_split(det, c("vessel", "station"), test_units = "B"),
+    make_split(det, c("vessel", "station"), test_units = "B", seed = 1),
     "Stratum on a single side: hake (test)",
     fixed = TRUE
   )
@@ -826,7 +895,7 @@ test_that("make_split nested: warns when a stratum sits whole on one side", {
     species = "hake"
   )
   expect_no_warning(
-    make_split(det_t4, c("vessel", "station"), test_units = "B")
+    make_split(det_t4, c("vessel", "station"), test_units = "B", seed = 1)
   )
 })
 

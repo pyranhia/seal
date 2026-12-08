@@ -330,11 +330,14 @@ cutoff_sides <- function(det, split_unit, cutoff) {
 #'   written another way. Stops when a date is missing
 #'   (`NA`), and names its units. Nothing is drawn, so `prop_test`,
 #'   `prop_val` and `seed` stop the function when they are written in the
-#'   call, even with their default value. `test_units`, `val_units` and a
-#'   nested `split_unit` cannot be used with it either.
+#'   call, even `prop_test` and `prop_val` with their default value.
+#'   `test_units`, `val_units` and a nested `split_unit` cannot be used with
+#'   it either.
 #' @param seed Seed of the random draw: the same call on the same data gives
-#'   the same split. It only applies inside the function: the random state of
-#'   the session is restored on exit. Refused with `cutoff`.
+#'   the same split. No default, like `split_unit`: the seed of the draw is
+#'   written in the script, and forgetting it stops the function. It only
+#'   applies inside the function: the random state of the session is
+#'   restored on exit. Refused with `cutoff`.
 #'
 #' @return `det` unchanged (same rows, same order), with a column `side`:
 #'   `"train"`, `"validation"` or `"test"`.
@@ -347,11 +350,23 @@ make_split <- function(
   test_units = NULL,
   val_units = NULL,
   cutoff = NULL,
-  seed = 1
+  seed
 ) {
+  # Random draw only (no cutoff): seed has no default, so that the seed of
+  # the draw is written in the script. Forgetting it stops here, with a
+  # message that names it, rather than with R's "argument missing" later.
   # The seed only holds until the function exits (withr), so that the random
   # draws of the rest of the script are not fixed without notice.
-  withr::local_seed(seed)
+  if (is.null(cutoff)) {
+    if (missing(seed)) {
+      stop(
+        "seed has no default: write it in the call (seed = 1, for example), ",
+        "so that the draw can be repeated.",
+        call. = FALSE
+      )
+    }
+    withr::local_seed(seed)
+  }
 
   # 0. One column, or two for a nested split. With three or more, the split
   #    would not be nested: the combination of columns would become the unit,
@@ -444,8 +459,9 @@ make_split <- function(
       )
     }
     # With a cutoff, nothing is drawn: prop_test, prop_val and seed have no
-    # effect. Stop when one of them is written in the call, even with its
-    # default value, so that the user does not believe in a share or a draw.
+    # effect. Stop when one of them is written in the call (prop_test and
+    # prop_val even with their default value), so that the user does not
+    # believe in a share or a draw.
     if (!missing(seed) || !missing(prop_test) || !missing(prop_val)) {
       stop(
         "prop_test, prop_val and seed are not used with cutoff: the date gives the side.",

@@ -83,7 +83,8 @@ test_that("synthetic set: a split by station shares no station, video, cluster o
     det_split <- make_split(
       det_clusters,
       split_unit = "station",
-      prop_test = 0.2
+      prop_test = 0.2,
+      seed = 1
     ),
     "Stratum on a single side: unspecified_fish"
   )
