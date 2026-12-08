@@ -25,7 +25,7 @@ export VIAME (CSV)
   → suivi dans MLflow ............ log_viame_run()
 ```
 
-En amont, pour les fichiers bruts : `inventory_files()`, `check_metadata()`.
+En amont, pour les fichiers bruts : `inventory_files()`, `check_metadata()`, `find_duplicate_images()`.
 
 ### Fonctions exposées
 
@@ -33,6 +33,7 @@ En amont, pour les fichiers bruts : `inventory_files()`, `check_metadata()`.
 |---|---|---|
 | `inventory_files()` | Liste les fichiers d'une arborescence (chemin, nom, extension, taille) sans les ouvrir | Non |
 | `check_metadata()` | Renvoie les dossiers qui n'ont pas une métadonnée indispensable, une ligne par métadonnée manquante | Non |
+| `find_duplicate_images()` | Renvoie les images présentes plusieurs fois (même contenu, quels que soient le nom et le dossier), avec leur empreinte MD5 | Non |
 | `read_viame_csv()` | Lit un CSV VIAME (lignes `#` optionnelles, nombre variable de paires espèce/score) : détections, paires, lignes rejetées, résumé | **Oui** : format CSV |
 | `read_labels()` | Lit un fichier `labels.txt` | **Oui** : format `labels.txt` |
 | `validate_viame()` | Rapport des anomalies : `report` (une ligne par règle) et `details` (une ligne par élément fautif) | **Oui** : format CSV |
