@@ -12,9 +12,9 @@ log_viame_run(
   split,
   split_unit,
   seed,
-  detector,
+  detector = NULL,
   viame_version,
-  config,
+  config = NULL,
   note = NULL,
   params = list(),
   metrics = list(),
@@ -51,12 +51,19 @@ the units counted are those of the finest level (the last one).}
 
 \item{seed}{Seed given to \code{\link[=make_split]{make_split()}}.}
 
-\item{detector}{Name of the detector used in VIAME.}
+\item{detector}{Optional name of the detector used in VIAME, for example
+\code{"mit_yolo"}. The row Detector of \code{MODEL_CARD.md} is recorded anyway
+(\code{card_detector}). When both exist, a warning is given if \code{detector} is
+not part of that row (\code{"mit_yolo"} is part of
+\code{"ocv_windowed (mit_yolo)"}).}
 
-\item{viame_version}{Version of VIAME used.}
+\item{viame_version}{Version of VIAME used. It is in no output of
+\verb{viame train}, so it is always given here.}
 
-\item{config}{Name of the VIAME training configuration file, for example
-\code{"train_yolov9.conf"}.}
+\item{config}{Optional name of the VIAME training configuration file, for
+example \code{"train_detector_mit_yolo_v9_s_640.conf"}. The row Training
+config of \code{MODEL_CARD.md} is recorded anyway (\code{card_training_config}).
+When both exist, a warning is given if they differ.}
 
 \item{note}{Optional text, shown as the description of the run in MLflow
 (tag \code{mlflow.note.content}). Without a note, no tag is recorded.}
@@ -65,8 +72,10 @@ the units counted are those of the finest level (the last one).}
 \code{list(epochs = 50)}. MLflow stores them as text. \code{NULL} parameters are
 not recorded.}
 
-\item{metrics}{Named list of results (numbers), for example
-\code{list(map50 = 0.62)}.}
+\item{metrics}{Named list of other results (numbers), for example
+\code{list(map50 = 0.62)}. The metrics of \code{metrics.json} are read, not given
+here: a metric given here with another value than the file gives a
+warning, and the value of the file is recorded.}
 
 \item{tags}{Named list of free tags (text), for example
 \code{list(annotator = "Camille")}.}
@@ -75,7 +84,9 @@ not recorded.}
 The identifier of the run, invisibly. If a finished run with the
 same \code{name} already exists in \code{experiment}, no new run is recorded: a
 message names it, and its identifier is returned. A failed or deleted
-run of that name does not count.
+run of that name does not count. To record a corrected run, give another
+\code{name}, or delete the old run first (in the MLflow interface, or with
+\code{\link[mlflow:mlflow_delete_run]{mlflow::mlflow_delete_run()}}).
 }
 \description{
 Records a finished VIAME training as one MLflow run, with the fingerprint of
@@ -86,9 +97,10 @@ is read from the \code{MLFLOW_TRACKING_URI} environment variable.
 Two files of \code{output_dir} are also read when they exist, to record what
 VIAME says about the training:
 \itemize{
-\item \code{MODEL_CARD.md} (recent VIAME versions): its rows Detector, Training
-config and Seed weights become the parameters \code{card_detector},
-\code{card_training_config} and \code{card_seed_weights}.
+\item \code{MODEL_CARD.md} (recent VIAME versions): its rows Detector and
+Training config become the parameters \code{card_detector} and
+\code{card_training_config}. The row Seed weights is not read: it can say
+"none" for a training that started from pretrained weights.
 \item \code{train_info.json} (netharn, inside a .zip at the root): each entry of
 \code{hyper} becomes the parameter \verb{netharn_<entry>} (its class name) and
 \verb{netharn_<entry>.<setting>} (each simple setting), and \code{train_hashid}
@@ -98,4 +110,13 @@ becomes a tag.
 These readings never replace the arguments, and never stop the
 recording: a file that cannot be read gives a warning, and so does an
 \code{output_dir} where neither file is found.
+
+The results of the final evaluation are read in
+\code{model_evaluation/validation/metrics.json} and
+\code{model_evaluation/test/metrics.json} (written by VIAME for each side given
+to \verb{viame train}): each number at the top of a file becomes the metric
+\verb{<side>_<metric>} (\code{test_ap50}, \code{test_f1_score}), and the files are
+recorded as artifacts. Precision, recall and F1 are computed by VIAME at
+confidence threshold 0, on all detections. Without either file, the run
+is recorded with a warning.
 }

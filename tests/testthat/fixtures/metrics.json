@@ -1,0 +1,17 @@
+{
+  "ap50": 0.420000,
+  "ap50_95": 0.210000,
+  "f1_score": 0.011000,
+  "false_positives": 3687.000000,
+  "recall": 0.750000,
+  "config": {
+    "iou_threshold": 0.500000,
+    "confidence_threshold": 0.000000,
+    "match_mode": "box"
+  },
+  "per_class": {
+    "merlu": {
+      "ap50": 0.500000
+    }
+  }
+}

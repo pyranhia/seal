@@ -76,3 +76,13 @@ make_netharn_output <- function(env = parent.frame()) {
   )
   output_dir
 }
+
+# add_metrics(): puts fixtures/metrics.json (the form written by viame score,
+# values invented) in model_evaluation/<side>/ of an output folder, as VIAME
+# does after a training with a test or validation list. Returns output_dir.
+add_metrics <- function(output_dir, side = "test") {
+  side_dir <- file.path(output_dir, "model_evaluation", side)
+  dir.create(side_dir, recursive = TRUE)
+  file.copy(testthat::test_path("fixtures", "metrics.json"), side_dir)
+  output_dir
+}

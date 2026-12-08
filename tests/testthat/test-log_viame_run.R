@@ -23,8 +23,9 @@ fake_run <- function(...) {
   # A fake netharn output folder (trained_detector.zip with train_info.json,
   # see helper-setup.R), deleted when fake_run() ends (the run is already
   # recorded by then). Not an empty folder: log_viame_run() would warn that
-  # it read nothing, in every test.
-  output_dir <- make_netharn_output()
+  # it read nothing, in every test. With model_evaluation/test/metrics.json
+  # (add_metrics(), see helper-setup.R), for the same reason.
+  output_dir <- make_netharn_output() |> add_metrics()
 
   # The default arguments, then the ones given in the call, each replaced
   # whole by its name. Not modifyList(): it sees a table as a list of
@@ -119,15 +120,16 @@ test_that("read_model_card() reads the model details of MODEL_CARD.md", {
 
   card <- read_model_card(output_dir)
 
-  # Three rows of the "Model details" table, as parameters named card_*
+  # Two rows of the "Model details" table, as parameters named card_*
   # (they never replace the arguments given by the user). Backticks around
-  # the config file name are removed.
+  # the config file name are removed. The row "Seed weights" of the file
+  # gives no parameter: it can say "none" for a training that started from
+  # pretrained weights (rehearsal of 07/12/2026).
   expect_identical(
     card$params,
     list(
       card_detector = "ocv_windowed (rf_detr)",
-      card_training_config = "train_detector_rf_detr_n_384.conf",
-      card_seed_weights = "none (trained from the configuration's defaults)"
+      card_training_config = "train_detector_rf_detr_n_384.conf"
     )
   )
 })
@@ -137,6 +139,65 @@ test_that("read_model_card() gives NULL without MODEL_CARD.md", {
   output_dir <- withr::local_tempdir()
 
   expect_null(read_model_card(output_dir))
+})
+
+test_that("read_metrics() reads the flat metrics of model_evaluation/<side>/metrics.json", {
+  # Fake output_dir: fixtures/metrics.json for the validation and the test,
+  # as viame train writes them when it gets a validation and a test list.
+  output_dir <- withr::local_tempdir()
+  add_metrics(output_dir, "validation")
+  add_metrics(output_dir, "test")
+  # The second metrics.json of netharn (internal evaluation, another form),
+  # with Infinity, which jsonlite refuses: it must never be read.
+  dir.create(file.path(output_dir, "model_evaluation", "metrics"))
+  writeLines(
+    '{"ap": Infinity}',
+    file.path(output_dir, "model_evaluation", "metrics", "metrics.json")
+  )
+
+  evaluation <- read_metrics(output_dir)
+
+  # The numbers at the top of each file, named <side>_<metric>, validation
+  # first. config and per_class (objects, not numbers) are left out.
+  expect_identical(
+    evaluation$metrics,
+    list(
+      validation_ap50 = 0.42,
+      validation_ap50_95 = 0.21,
+      validation_f1_score = 0.011,
+      validation_false_positives = 3687,
+      validation_recall = 0.75,
+      test_ap50 = 0.42,
+      test_ap50_95 = 0.21,
+      test_f1_score = 0.011,
+      test_false_positives = 3687,
+      test_recall = 0.75
+    )
+  )
+  # The files read, relative to output_dir: they go to the run as artifacts.
+  expect_identical(
+    evaluation$files,
+    c(
+      "model_evaluation/validation/metrics.json",
+      "model_evaluation/test/metrics.json"
+    )
+  )
+})
+
+test_that("read_metrics() reads the side that exists, and gives NULL without any", {
+  # Only a test list given to viame train: only the test is read.
+  output_dir <- withr::local_tempdir()
+  add_metrics(output_dir, "test")
+  evaluation <- read_metrics(output_dir)
+  expect_identical(evaluation$files, "model_evaluation/test/metrics.json")
+  expect_false(any(stringr::str_detect(
+    names(evaluation$metrics),
+    "^validation_"
+  )))
+
+  # No model_evaluation folder (zip not unpacked, or no test or validation
+  # list): nothing to read.
+  expect_null(read_metrics(withr::local_tempdir()))
 })
 
 
@@ -297,9 +358,9 @@ test_that("log_viame_run() records the text files of output_dir, without absolut
   skip_if_no_mlflow()
 
   # A fake output folder. Recorded: the .md, .yaml and .pipe files of the
-  # root. Not recorded: a .txt file, and a .json file in a subfolder
-  # (evaluation outputs).
-  output_dir <- withr::local_tempdir()
+  # root, and model_evaluation/test/metrics.json. Not recorded: a .txt file,
+  # and another .json file in a subfolder (evaluation outputs).
+  output_dir <- withr::local_tempdir() |> add_metrics()
   writeLines(
     c("| Detector | `yolov9` |", "| Seed weights | `/home/camille/seed.pt` |"),
     file.path(output_dir, "MODEL_CARD.md")
@@ -313,13 +374,20 @@ test_that("log_viame_run() records the text files of output_dir, without absolut
   run_id <- fake_run(output_dir = output_dir)
   withr::defer(mlflow::mlflow_delete_run(run_id))
 
-  # The artifacts of the run: a table with one row per file, path relative
-  # to the root of the artifacts.
+  # The artifacts of the run: a table with one row per file or folder at the
+  # root of the artifacts (not the content of the folders).
   artifacts <- mlflow::mlflow_list_artifacts(run_id = run_id)
   expect_setequal(
     artifacts$path,
-    c("MODEL_CARD.md", "train.yaml", "detector.pipe")
+    c("MODEL_CARD.md", "train.yaml", "detector.pipe", "model_evaluation")
   )
+  # metrics.json keeps its folder: the run holds the file the metrics come
+  # from, and a validation and a test file never overwrite each other.
+  evaluation <- mlflow::mlflow_list_artifacts(
+    path = "model_evaluation/test",
+    run_id = run_id
+  )
+  expect_identical(evaluation$path, "model_evaluation/test/metrics.json")
 
   # The recorded MODEL_CARD.md has no absolute path: only its last part is
   # kept (rule of clean_paths()). mlflow_download_artifacts() copies the
@@ -343,16 +411,26 @@ test_that("log_viame_run() records the model details of MODEL_CARD.md as paramet
   skip_if_no_mlflow()
 
   # A fake output folder of a recent VIAME version: only
-  # fixtures/MODEL_CARD.md (the file of the tests of read_model_card()).
-  output_dir <- withr::local_tempdir()
+  # fixtures/MODEL_CARD.md (the file of the tests of read_model_card()), and
+  # a metrics.json so that no warning is given.
+  output_dir <- withr::local_tempdir() |> add_metrics()
   file.copy(test_path("fixtures", "MODEL_CARD.md"), output_dir)
 
-  run_id <- fake_run(output_dir = output_dir)
+  # detector and config as the script would write them for this card: no
+  # warning (detector is part of the row Detector, config equals the row
+  # Training config).
+  expect_no_warning(
+    run_id <- fake_run(
+      output_dir = output_dir,
+      detector = "rf_detr",
+      config = "train_detector_rf_detr_n_384.conf"
+    )
+  )
   withr::defer(mlflow::mlflow_delete_run(run_id))
 
   params <- mlflow::mlflow_get_run(run_id)$params[[1]]
 
-  # The three rows read by read_model_card(), as parameters named card_*:
+  # The two rows read by read_model_card(), as parameters named card_*:
   # columns of the interface, to compare runs.
   expect_identical(
     params$value[params$key == "card_detector"],
@@ -362,12 +440,69 @@ test_that("log_viame_run() records the model details of MODEL_CARD.md as paramet
     params$value[params$key == "card_training_config"],
     "train_detector_rf_detr_n_384.conf"
   )
-  expect_identical(
-    params$value[params$key == "card_seed_weights"],
-    "none (trained from the configuration's defaults)"
-  )
+  # Not the row Seed weights, which can be wrong.
+  expect_false("card_seed_weights" %in% params$key)
   # They never replace the arguments: detector stays the one of the call.
+  expect_identical(params$value[params$key == "detector"], "rf_detr")
+})
+
+test_that("log_viame_run() records no detector nor config when they are not given", {
+  skip_if_no_mlflow()
+
+  # A recent VIAME output: MODEL_CARD.md says the detector and the config.
+  output_dir <- withr::local_tempdir() |> add_metrics()
+  file.copy(test_path("fixtures", "MODEL_CARD.md"), output_dir)
+
+  # detector = NULL and config = NULL, their defaults: as if the script did
+  # not give them. No warning: nothing to compare.
+  expect_no_warning(
+    run_id <- fake_run(output_dir = output_dir, detector = NULL, config = NULL)
+  )
+  withr::defer(mlflow::mlflow_delete_run(run_id))
+
+  params <- mlflow::mlflow_get_run(run_id)$params[[1]]
+
+  # No parameter detector nor config (not "NA"), and the rows of the card are
+  # there: the run still says which detector and which config.
+  expect_false(any(c("detector", "config") %in% params$key))
+  expect_identical(
+    params$value[params$key == "card_detector"],
+    "ocv_windowed (rf_detr)"
+  )
+})
+
+test_that("log_viame_run() warns when detector or config contradicts MODEL_CARD.md", {
+  skip_if_no_mlflow()
+
+  # MODEL_CARD.md says rf_detr and train_detector_rf_detr_n_384.conf; the
+  # script gives yolov9 and train_yolov9.conf (copied from another script).
+  output_dir <- withr::local_tempdir() |> add_metrics()
+  file.copy(test_path("fixtures", "MODEL_CARD.md"), output_dir)
+
+  # One warning for each argument: each expect_warning() catches the one that
+  # matches its text, the other goes up to the next one.
+  expect_warning(
+    expect_warning(
+      run_id <- fake_run(
+        output_dir = output_dir,
+        detector = "yolov9",
+        config = "train_yolov9.conf"
+      ),
+      "detector (yolov9)",
+      fixed = TRUE
+    ),
+    "config (train_yolov9.conf)",
+    fixed = TRUE
+  )
+  withr::defer(mlflow::mlflow_delete_run(run_id))
+
+  # Both values are recorded: the warning does not choose.
+  params <- mlflow::mlflow_get_run(run_id)$params[[1]]
   expect_identical(params$value[params$key == "detector"], "yolov9")
+  expect_identical(
+    params$value[params$key == "card_detector"],
+    "ocv_windowed (rf_detr)"
+  )
 })
 
 test_that("log_viame_run() records the content of train_info.json", {
@@ -395,15 +530,18 @@ test_that("log_viame_run() records the run when a bonus reading fails", {
 
   # A fake output folder with a readable MODEL_CARD.md, and a
   # trained_detector.zip that is not a zip (one line of text): unzip() stops
-  # with an error inside read_train_info().
-  output_dir <- withr::local_tempdir()
+  # with an error inside read_train_info(). And a metrics.json, so that the
+  # only warning is the one checked here.
+  output_dir <- withr::local_tempdir() |> add_metrics()
   file.copy(test_path("fixtures", "MODEL_CARD.md"), output_dir)
   writeLines("not a zip", file.path(output_dir, "trained_detector.zip"))
 
   # A warning that names the file, instead of an error: a training of
   # several hours is not lost because of a bonus reading.
+  # detector and config not given: the card is not compared to them, so the
+  # only warning is the one checked here.
   expect_warning(
-    run_id <- fake_run(output_dir = output_dir),
+    run_id <- fake_run(output_dir = output_dir, detector = NULL, config = NULL),
     "Could not read train_info.json"
   )
   withr::defer(mlflow::mlflow_delete_run(run_id))
@@ -422,13 +560,19 @@ test_that("log_viame_run() records the run when a bonus reading fails", {
 test_that("log_viame_run() warns when it finds no file to read", {
   skip_if_no_mlflow()
 
-  # An empty output folder: neither MODEL_CARD.md nor train_info.json. Often
-  # a wrong output_dir (a parent folder, a typo in a subfolder name).
+  # An empty output folder: neither MODEL_CARD.md nor train_info.json, and
+  # no metrics.json. Often a wrong output_dir (a parent folder, a typo in a
+  # subfolder name).
   output_dir <- withr::local_tempdir()
 
+  # Two warnings: each expect_warning() catches the one that matches its
+  # text, the other goes up to the next one.
   expect_warning(
-    run_id <- fake_run(output_dir = output_dir),
-    "Neither MODEL_CARD.md nor train_info.json"
+    expect_warning(
+      run_id <- fake_run(output_dir = output_dir),
+      "Neither MODEL_CARD.md nor train_info.json"
+    ),
+    "No metrics.json"
   )
   withr::defer(mlflow::mlflow_delete_run(run_id))
 
@@ -443,8 +587,9 @@ test_that("log_viame_run() records the fingerprint of each model file as a tag",
   # A fake output folder with two model files at the root (a final model and
   # a checkpoint), a model file in a subfolder and a text file: these two
   # must have no tag. The model files only hold one line of text: the
-  # function never opens them, it only computes their fingerprint.
-  output_dir <- withr::local_tempdir()
+  # function never opens them, it only computes their fingerprint. And a
+  # metrics.json, so that no warning is given about it.
+  output_dir <- withr::local_tempdir() |> add_metrics()
   writeLines("model", file.path(output_dir, "trained_detector.zip"))
   writeLines("checkpoint", file.path(output_dir, "last.ckpt"))
   writeLines("not recorded", file.path(output_dir, "log.txt"))
@@ -479,8 +624,69 @@ test_that("log_viame_run() records the fingerprint of each model file as a tag",
     c("md5_trained_detector.zip", "md5_last.ckpt")
   )
 
-  # The model is not sent: no artifact (no text file either here).
-  expect_identical(nrow(mlflow::mlflow_list_artifacts(run_id = run_id)), 0L)
+  # The model is not sent: the only artifact is the folder of metrics.json
+  # (no text file at the root here).
+  expect_identical(
+    mlflow::mlflow_list_artifacts(run_id = run_id)$path,
+    "model_evaluation"
+  )
+})
+
+test_that("log_viame_run() records the metrics of metrics.json", {
+  skip_if_no_mlflow()
+
+  # The default output folder of fake_run(): with
+  # model_evaluation/test/metrics.json (fixtures/metrics.json).
+  run_id <- fake_run()
+  withr::defer(mlflow::mlflow_delete_run(run_id))
+
+  metrics <- mlflow::mlflow_get_run(run_id)$metrics[[1]]
+
+  # Two of the metrics read by read_metrics() (its own test checks the
+  # rest), named test_<metric>. They are read, not copied by the script.
+  expect_identical(metrics$value[metrics$key == "test_ap50"], 0.42)
+  expect_identical(metrics$value[metrics$key == "test_f1_score"], 0.011)
+})
+
+test_that("log_viame_run() keeps the metric read when the argument says otherwise", {
+  skip_if_no_mlflow()
+
+  # The script gives test_ap50 = 0.9, but metrics.json says 0.42 (a value
+  # copied from another run). It also gives a metric that VIAME does not
+  # write (map_custom), and test_recall with the value of the file.
+  expect_warning(
+    run_id <- fake_run(
+      metrics = list(test_ap50 = 0.9, test_recall = 0.75, map_custom = 0.3)
+    ),
+    "test_ap50"
+  )
+  withr::defer(mlflow::mlflow_delete_run(run_id))
+
+  metrics <- mlflow::mlflow_get_run(run_id)$metrics[[1]]
+
+  # The value of the file wins: MLflow keeps what VIAME wrote.
+  expect_identical(metrics$value[metrics$key == "test_ap50"], 0.42)
+  # A metric the file does not have is recorded as given.
+  expect_identical(metrics$value[metrics$key == "map_custom"], 0.3)
+  # Each metric once: test_recall is not recorded twice.
+  expect_identical(sum(metrics$key == "test_recall"), 1L)
+})
+
+test_that("log_viame_run() warns when it finds no metrics.json", {
+  skip_if_no_mlflow()
+
+  # A netharn output without model_evaluation/: the zip of the training was
+  # not unpacked, or viame train got no test or validation list.
+  output_dir <- make_netharn_output()
+
+  expect_warning(
+    run_id <- fake_run(output_dir = output_dir),
+    "No metrics.json"
+  )
+  withr::defer(mlflow::mlflow_delete_run(run_id))
+
+  # The run is recorded anyway.
+  expect_identical(mlflow::mlflow_get_run(run_id)$status, "FINISHED")
 })
 
 test_that("log_viame_run() does not record a second run with the same name", {
@@ -491,12 +697,12 @@ test_that("log_viame_run() does not record a second run with the same name", {
   withr::defer(mlflow::mlflow_delete_run(first_id))
 
   # The same call again, as when the script is run twice from the top. The
-  # message must name the run that already exists. The assignment happens
-  # even if expect_message() fails.
+  # message must name the run that already exists, then say how to record
+  # it again (delete it first: the function never deletes a run itself).
+  # The assignment happens even if expect_message() fails.
   expect_message(
     second_id <- fake_run(),
-    "yolo_station_seed1",
-    fixed = TRUE
+    "yolo_station_seed1.*mlflow::mlflow_delete_run\\("
   )
   # Without the check, the second call opens a new run: it is deleted too,
   # so that it does not stay in "seal-tests" and change the other tests.
@@ -537,9 +743,11 @@ test_that("log_viame_run() records a new run when the run of the same name faile
   withr::defer(mlflow::mlflow_delete_run(failed$run_uuid))
 
   # The same training recorded again. The failed run did not record
-  # everything: it must not count as a duplicate. No message: the run is
-  # recorded as usual.
-  expect_no_message(new_id <- fake_run())
+  # everything: it must not count as a duplicate. No message about a run that
+  # already exists: the run is recorded as usual. Only that message is
+  # checked: the mlflow client gives its own ("Root URI: ...") when it sends
+  # an artifact.
+  expect_no_message(new_id <- fake_run(), message = "already exists")
   withr::defer(mlflow::mlflow_delete_run(new_id))
 
   # A new run, finished, and not the failed one.
