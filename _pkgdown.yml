@@ -1,0 +1,39 @@
+url: https://pyranhia.github.io/seal/
+lang: fr
+
+template:
+  bootstrap: 5
+
+reference:
+- title: Fichiers bruts
+  desc: Inventaire d'une arborescence, métadonnées des dossiers, images en double.
+  contents:
+  - inventory_files
+  - check_metadata
+  - find_duplicate_images
+- title: Lecture et contrôle des exports VIAME
+  contents:
+  - read_viame_csv
+  - read_labels
+  - validate_viame
+  - stop_on_errors
+- title: Métadonnées des vidéos
+  contents:
+  - join_metadata
+- title: Clusters de tracks et fuite
+  contents:
+  - build_clusters
+  - measure_leakage
+- title: Split et vérification
+  contents:
+  - make_split
+  - check_leakage
+- title: Préparation de l'entraînement
+  desc: Troncature du train, listes pour viame train, empreinte du jeu.
+  contents:
+  - truncate_train
+  - write_viame_lists
+  - dataset_fingerprint
+- title: Suivi dans MLflow
+  contents:
+  - log_viame_run
