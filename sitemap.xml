@@ -1,0 +1,25 @@
+<urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
+<url><loc>https://pyranhia.github.io/seal/404.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/LICENSE-text.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/LICENSE.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/authors.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/index.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/reference/build_clusters.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/reference/check_leakage.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/reference/check_metadata.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/reference/dataset_fingerprint.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/reference/find_duplicate_images.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/reference/index.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/reference/inventory_files.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/reference/join_metadata.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/reference/log_viame_run.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/reference/make_split.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/reference/measure_leakage.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/reference/read_labels.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/reference/read_viame_csv.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/reference/stop_on_errors.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/reference/truncate_train.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/reference/validate_viame.html</loc></url>
+<url><loc>https://pyranhia.github.io/seal/reference/write_viame_lists.html</loc></url>
+</urlset>
+
