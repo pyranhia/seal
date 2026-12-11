@@ -1,6 +1,6 @@
 Package: seal
 Title: Prepare VIAME Training Data and Track Training in MLflow
-Version: 0.0.0.9000
+Version: 0.1.0
 Authors@R: 
     person("Thelma", "Panaïotis", , "thelma.panaiotis@pyranhia.eu", role = c("aut", "cre", "cph"))
 Description: Tools to inventory video and image collections and check
