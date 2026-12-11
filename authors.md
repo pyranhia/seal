@@ -7,7 +7,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/pyranhia/seal/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/pyranhia/seal/blob/v0.1.0/DESCRIPTION)
 
 Panaïotis T (2026). *seal: Prepare VIAME Training Data and Track
 Training in MLflow*. R package version 0.1.0,
